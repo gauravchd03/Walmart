@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Where & How Are Evals Captured and Run?</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    line-height: 1.65;
+    padding: 32px 20px 80px;
+  }
+  .container { max-width: 1060px; margin: 0 auto; }
+
+  header {
+    background: linear-gradient(135deg, #161b22, #1c2333);
+    border: 1px solid #30363d;
+    border-radius: 16px;
+    padding: 30px 34px;
+    margin-bottom: 24px;
+  }
+  header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #3fb950, #58a6ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  header p { color: #8b949e; font-size: 14.5px; }
+
+  h2 { font-size: 21px; font-weight: 700; margin-bottom: 14px; }
+  h3 { font-size: 16px; font-weight: 600; margin: 18px 0 10px; color: #c9d1d9; }
+  p  { color: #8b949e; font-size: 14.5px; margin-bottom: 12px; }
+
+  .section {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  .section-label {
+    display: inline-block;
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+    padding: 3px 12px; border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .label-green  { background: rgba(63,185,80,0.15); color: #3fb950; }
+  .label-blue   { background: rgba(88,166,255,0.15); color: #58a6ff; }
+  .label-orange { background: rgba(255,166,87,0.15); color: #ffa657; }
+  .label-purple { background: rgba(188,140,255,0.15); color: #bc8cff; }
+  .label-red    { background: rgba(248,81,73,0.15); color: #f85149; }
+
+  /* MATURITY LADDER */
+  .ladder { display: flex; flex-direction: column; gap: 0; margin: 16px 0; }
+  .rung {
+    display: flex;
+    gap: 16px;
+    padding: 16px 18px;
+    background: #0d1117;
+    border: 1px solid #21262d;
+    position: relative;
+  }
+  .rung:first-child { border-radius: 10px 10px 0 0; }
+  .rung:last-child  { border-radius: 0 0 10px 10px; }
+  .rung + .rung { border-top: none; }
+  .rung-num {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .rung-body h4 { font-size: 15px; color: #e6edf3; margin-bottom: 4px; }
+  .rung-body p  { font-size: 13.5px; color: #8b949e; margin: 0; }
+  .rung-tag {
+    margin-left: auto; flex-shrink: 0; align-self: flex-start;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 700;
+  }
+
+  /* TOOL CARDS */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .tool-card {
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .tool-card .tool-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .tool-icon { font-size: 24px; }
+  .tool-name { font-size: 15px; font-weight: 700; color: #e6edf3; }
+  .tool-made { font-size: 11px; color: #484f58; }
+  .tool-card p { font-size: 13px; color: #8b949e; margin: 0 0 10px; }
+  .tool-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    padding: 2px 8px; border-radius: 5px;
+    font-size: 11px; font-weight: 600;
+  }
+  .chip-green  { background: rgba(63,185,80,0.12); color: #3fb950; }
+  .chip-blue   { background: rgba(88,166,255,0.12); color: #58a6ff; }
+  .chip-orange { background: rgba(255,166,87,0.12); color: #ffa657; }
+  .chip-purple { background: rgba(188,140,255,0.12); color: #bc8cff; }
+  .chip-red    { background: rgba(248,81,73,0.12); color: #f85149; }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #010409;
+    border: 1px solid #21262d;
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 12.5px;
+    margin: 14px 0;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+  .c { color: #8b949e; }
+  .k { color: #ff7b72; }
+  .s { color: #a8ff3e; }
+  .n { color: #d2a8ff; }
+  .v { color: #79c0ff; }
+  .num { color: #f0883e; }
+
+  /* PIPELINE */
+  .pipeline {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 16px 0;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .pipe-step {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 0;
+    padding: 14px 16px;
+    text-align: center;
+    min-width: 120px;
+    font-size: 12.5px;
+    position: relative;
+    flex: 1;
+  }
+  .pipe-step:first-child { border-radius: 10px 0 0 10px; }
+  .pipe-step:last-child  { border-radius: 0 10px 10px 0; }
+  .pipe-step + .pipe-step { border-left: none; }
+  .pipe-step .pipe-icon { font-size: 22px; margin-bottom: 6px; display: block; }
+  .pipe-step h4 { font-size: 12.5px; color: #e6edf3; margin-bottom: 3px; }
+  .pipe-step p  { font-size: 11px; color: #484f58; margin: 0; }
+  .pipe-connector {
+    display: flex; align-items: center;
+    color: #30363d; font-size: 20px; font-weight: bold;
+    padding: 0 2px; flex-shrink: 0;
+    background: #0d1117; border-top: 1px solid #30363d; border-bottom: 1px solid #30363d;
+  }
+
+  /* COMPARISON TABLE */
+  table.compare {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    background: #0d1117;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #21262d;
+    margin: 14px 0;
+  }
+  table.compare thead th {
+    background: #161b22;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #8b949e;
+    font-weight: 700;
+  }
+  table.compare tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #21262d;
+    vertical-align: top;
+    color: #c9d1d9;
+  }
+  table.compare tbody tr:last-child td { border-bottom: none; }
+  table.compare td:first-child { color: #e6edf3; font-weight: 600; width: 22%; }
+  table.compare tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  /* ANALOGY */
+  .analogy {
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-left: 4px solid #58a6ff;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 14px;
+    color: #c9d1d9;
+  }
+  .analogy strong { color: #e6edf3; }
+  .analogy.orange { border-left-color: #ffa657; }
+  .analogy.green  { border-left-color: #3fb950; }
+  .analogy.purple { border-left-color: #bc8cff; }
+
+  /* VERDICT */
+  .verdict {
+    background: linear-gradient(135deg, rgba(88,166,255,0.06), rgba(63,185,80,0.06));
+    border: 1px solid rgba(88,166,255,0.2);
+    border-radius: 14px;
+    padding: 22px 26px;
+  }
+  .verdict h2 { color: #58a6ff; margin-bottom: 14px; }
+
+  footer { text-align: center; color: #484f58; font-size: 12px; margin-top: 36px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>🗂️ Where Are Evals Captured? How Are They Run?</h1>
+  <p>From a spreadsheet in someone's Downloads folder to a full CI/CD eval pipeline — here's the full spectrum of how teams manage AI evaluations.</p>
+</header>
+
+
+<!-- PART 1: WHERE ARE THEY CAPTURED -->
+<div class="section">
+  <div class="section-label label-green">Part 1 — Where They Live</div>
+  <h2>📦 Where Are Evals Captured?</h2>
+  <p>The honest answer: it depends on how mature the team is. Most teams start in a spreadsheet and graduate to a specialized tool as the AI product grows in complexity.</p>
+
+  <div class="analogy">
+    <strong>🎓 Analogy:</strong> Think of it like how athletes track their training. A beginner uses a paper notebook. An intermediate athlete uses a fitness app. A pro uses a team system with coaches, sensors, and dashboards. Same job — tracking performance — just different levels of sophistication.
+  </div>
+
+  <h3>The Maturity Ladder: 5 Levels</h3>
+  <div class="ladder">
+    <div class="rung">
+      <div class="rung-num" style="background:rgba(248,81,73,0.1);color:#f85149;">1</div>
+      <div class="rung-body">
+        <h4>📄 Spreadsheet / CSV (Excel, Google Sheets)</h4>
+        <p>The starting point for most teams. You have a sheet with columns: input, expected_output, actual_output, score. Someone manually fills in scores. Good for 20–50 test cases. Breaks down quickly at scale.</p>
+      </div>
+      <div class="rung-tag" style="background:rgba(248,81,73,0.1);color:#f85149;">Beginner</div>
+    </div>
+    <div class="rung">
+      <div class="rung-num" style="background:rgba(255,166,87,0.1);color:#ffa657;">2</div>
+      <div class="rung-body">
+        <h4>📁 JSON / YAML files in a code repo</h4>
+        <p>Eval datasets stored as structured files in Git alongside your code. A Python script runs them. No UI, but version-controlled and automatable. Scales to hundreds of cases with engineering effort.</p>
+      </div>
+      <div class="rung-tag" style="background:rgba(255,166,87,0.1);color:#ffa657;">Developing</div>
+    </div>
+    <div class="rung">
+      <div class="rung-num" style="background:rgba(88,166,255,0.1);color:#58a6ff;">3</div>
+      <div class="rung-body">
+        <h4>🧰 Specialized Eval Tools (LangSmith, Braintrust, etc.)</h4>
+        <p>Purpose-built platforms that store datasets, run evals, show dashboards, track regressions across versions, and support LLM-as-judge scoring. The industry standard for serious AI teams. Thousands of cases, automated.</p>
+      </div>
+      <div class="rung-tag" style="background:rgba(88,166,255,0.1);color:#58a6ff;">Professional</div>
+    </div>
+    <div class="rung">
+      <div class="rung-num" style="background:rgba(188,140,255,0.1);color:#bc8cff;">4</div>
+      <div class="rung-body">
+        <h4>⚙️ CI/CD Pipeline Integration (GitHub Actions, Jenkins)</h4>
+        <p>Evals run automatically on every pull request — just like unit tests for regular code. If the score drops below a threshold, the PR is blocked. Evals become part of the deployment gate.</p>
+      </div>
+      <div class="rung-tag" style="background:rgba(188,140,255,0.1);color:#bc8cff;">Advanced</div>
+    </div>
+    <div class="rung">
+      <div class="rung-num" style="background:rgba(63,185,80,0.1);color:#3fb950;">5</div>
+      <div class="rung-body">
+        <h4>🏭 Custom Internal Platform (large companies)</h4>
+        <p>Companies like Google, Meta, Walmart (at scale) build their own internal eval infrastructure — connected to production logs, A/B test results, annotation tools, and dashboards. Evals feed directly into model training.</p>
+      </div>
+      <div class="rung-tag" style="background:rgba(63,185,80,0.1);color:#3fb950;">Enterprise</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- PART 2: POPULAR TOOLS -->
+<div class="section">
+  <div class="section-label label-blue">Part 2 — The Tools</div>
+  <h2>🛠️ Popular Eval Tools in the Industry</h2>
+
+  <div class="tool-grid">
+
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">🦜</div>
+        <div><div class="tool-name">LangSmith</div><div class="tool-made">by LangChain</div></div>
+      </div>
+      <p>Most popular for LLM app teams. Logs every LLM call, lets you create eval datasets from real traces, run automated evals, and compare versions.</p>
+      <div class="tool-chips">
+        <span class="chip chip-blue">Dataset mgmt</span>
+        <span class="chip chip-green">Tracing</span>
+        <span class="chip chip-orange">LLM judge</span>
+      </div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">🧠</div>
+        <div><div class="tool-name">Braintrust</div><div class="tool-made">by Braintrust Data</div></div>
+      </div>
+      <p>Built specifically for AI eval. Has a clean UI for scoring, comparing prompt versions, and running eval suites. Strong LLM-as-judge support.</p>
+      <div class="tool-chips">
+        <span class="chip chip-purple">Prompt compare</span>
+        <span class="chip chip-orange">Scoring UI</span>
+        <span class="chip chip-green">Regression</span>
+      </div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">⚖️</div>
+        <div><div class="tool-name">W&B Weave</div><div class="tool-made">by Weights & Biases</div></div>
+      </div>
+      <p>Weights & Biases (the ML experiment tracker) extended to LLMs. Familiar to ML teams. Tracks evals alongside model training metrics.</p>
+      <div class="tool-chips">
+        <span class="chip chip-blue">ML-native</span>
+        <span class="chip chip-green">Experiment tracking</span>
+      </div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">🔭</div>
+        <div><div class="tool-name">Arize Phoenix</div><div class="tool-made">by Arize AI</div></div>
+      </div>
+      <p>Focused on LLM observability + evals. Great for production monitoring — catches regressions in live traffic, not just test sets.</p>
+      <div class="tool-chips">
+        <span class="chip chip-red">Production</span>
+        <span class="chip chip-blue">Observability</span>
+      </div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">🤖</div>
+        <div><div class="tool-name">OpenAI Evals</div><div class="tool-made">by OpenAI (open source)</div></div>
+      </div>
+      <p>Open-source framework from OpenAI. Define eval tasks in YAML, run them against any model. Used internally at OpenAI, open to the public.</p>
+      <div class="tool-chips">
+        <span class="chip chip-green">Open source</span>
+        <span class="chip chip-orange">YAML-based</span>
+      </div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">📊</div>
+        <div><div class="tool-name">PromptFoo</div><div class="tool-made">open source</div></div>
+      </div>
+      <p>CLI-first eval runner. Define test cases in YAML, compare multiple models side by side, see pass/fail in terminal or HTML report. Very fast to get started.</p>
+      <div class="tool-chips">
+        <span class="chip chip-green">CLI</span>
+        <span class="chip chip-blue">Multi-model</span>
+        <span class="chip chip-green">Open source</span>
+      </div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">🏗️</div>
+        <div><div class="tool-name">Custom Internal Tool</div><div class="tool-made">built in-house</div></div>
+      </div>
+      <p>Large orgs (Walmart, Google, Meta) build their own. Total control over storage, security, integration with internal data, A/B tests, and annotation pipelines.</p>
+      <div class="tool-chips">
+        <span class="chip chip-purple">Enterprise</span>
+        <span class="chip chip-red">High effort</span>
+        <span class="chip chip-blue">Full control</span>
+      </div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">📝</div>
+        <div><div class="tool-name">Google Sheets + Scripts</div><div class="tool-made">everywhere</div></div>
+      </div>
+      <p>Underrated. Many product teams start here. A sheet with prompts, expected outputs, and a Google Apps Script that calls the AI API and fills in actual outputs. Simple but limited.</p>
+      <div class="tool-chips">
+        <span class="chip chip-orange">Simple</span>
+        <span class="chip chip-green">Free</span>
+        <span class="chip chip-red">Doesn't scale</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- PART 3: HOW THEY'RE RUN -->
+<div class="section">
+  <div class="section-label label-orange">Part 3 — How They Run</div>
+  <h2>⚙️ How Are Evals Actually Run?</h2>
+  <p>There are three modes of running evals — each serves a different purpose.</p>
+
+  <h3>Mode 1 — Manual Run (ad hoc)</h3>
+  <p>A developer or PM runs evals locally whenever they want to check something. Like running a test in your IDE.</p>
+  <div class="code-block">
+<span class="c"># Run all evals from the command line</span>
+<span class="v">$</span> python run_evals.py --suite shop_page_agent --dataset evals/shop_page.json
+
+<span class="c"># Or with PromptFoo:</span>
+<span class="v">$</span> promptfoo eval --config evals/config.yaml
+
+<span class="c"># Output:</span>
+Running <span class="num">10</span> test cases...
+✅ test_001 passed  (score: <span class="num">4.8</span>/<span class="num">5</span>)
+❌ test_002 failed  (score: <span class="num">1.5</span>/<span class="num">5</span>) — hallucination detected
+✅ test_003 passed  (score: <span class="num">5.0</span>/<span class="num">5</span>)
+...
+Overall: <span class="num">76</span>% pass rate
+  </div>
+
+  <h3>Mode 2 — Automated on Every Code Change (CI/CD)</h3>
+  <p>Evals are wired into GitHub Actions (or similar). Every time someone pushes code or changes a prompt, evals run automatically. Like unit tests — but for AI.</p>
+  <div class="code-block">
+<span class="c"># .github/workflows/evals.yml</span>
+<span class="k">name:</span> <span class="s">Run AI Evals</span>
+<span class="k">on:</span> [<span class="s">pull_request</span>]  <span class="c"># fires on every PR</span>
+
+<span class="k">jobs:</span>
+  <span class="k">evals:</span>
+    <span class="k">runs-on:</span> <span class="s">ubuntu-latest</span>
+    <span class="k">steps:</span>
+      - <span class="k">name:</span> <span class="s">Checkout code</span>
+        <span class="k">uses:</span> <span class="s">actions/checkout@v3</span>
+
+      - <span class="k">name:</span> <span class="s">Run eval suite</span>
+        <span class="k">run:</span> <span class="s">python run_evals.py --suite shop_page_agent</span>
+
+      - <span class="k">name:</span> <span class="s">Compare vs baseline</span>
+        <span class="k">run:</span> <span class="s">python compare_scores.py --baseline main --current pr</span>
+
+      - <span class="k">name:</span> <span class="s">Block PR if score drops</span>
+        <span class="k">run:</span> <span class="s">python gate.py --min-pass-rate 0.80</span>
+        <span class="c"># exits with error code 1 if pass rate < 80% → blocks the PR</span>
+  </div>
+
+  <h3>Mode 3 — Scheduled Batch Run (production monitoring)</h3>
+  <p>Evals run on a schedule (nightly, weekly) against <strong>real production traffic</strong> — not just test cases. The system samples real user conversations, scores them, and alerts the team if quality dips.</p>
+  <div class="code-block">
+<span class="c"># Runs nightly at 2am — samples 500 real conversations from prod</span>
+<span class="k">schedule:</span> <span class="s">"0 2 * * *"</span>
+
+<span class="k">steps:</span>
+  - <span class="n">sample_production_logs</span>(n=<span class="num">500</span>)     <span class="c"># grab real user sessions</span>
+  - <span class="n">run_llm_judge</span>(conversations)      <span class="c"># score each one 1-5</span>
+  - <span class="n">compute_metrics</span>()                 <span class="c"># hallucination rate, pass rate, etc.</span>
+  - <span class="n">compare_to_yesterday</span>()            <span class="c"># regression check</span>
+  - <span class="k">if</span> delta &lt; -<span class="num">0.05</span>:
+      <span class="n">alert_slack</span>(<span class="s">"⚠️ Quality regression detected!"</span>)
+  </div>
+
+  <div class="analogy orange">
+    <strong>🏥 Hospital analogy:</strong> Mode 1 = a doctor checking your blood pressure when you come in. Mode 2 = a check every time you take a new medication. Mode 3 = a 24/7 heart monitor that pages the doctor automatically if something looks wrong.
+  </div>
+</div>
+
+
+<!-- PART 4: THE FULL FLOW -->
+<div class="section">
+  <div class="section-label label-purple">Part 4 — End to End</div>
+  <h2>🔄 The Full Eval Lifecycle</h2>
+  <p>Here's how it all fits together from idea → production:</p>
+
+  <div class="pipeline">
+    <div class="pipe-step">
+      <span class="pipe-icon">📝</span>
+      <h4>Write test cases</h4>
+      <p>In YAML, JSON, or a tool like Braintrust</p>
+    </div>
+    <div class="pipe-connector">›</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">🗄️</span>
+      <h4>Store dataset</h4>
+      <p>Git repo, LangSmith, Braintrust, or internal DB</p>
+    </div>
+    <div class="pipe-connector">›</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">🤖</span>
+      <h4>Run AI on cases</h4>
+      <p>Python script, CLI, or tool SDK</p>
+    </div>
+    <div class="pipe-connector">›</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">⚖️</span>
+      <h4>Score outputs</h4>
+      <p>Rule-based + LLM-as-judge</p>
+    </div>
+    <div class="pipe-connector">›</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">📊</span>
+      <h4>View scorecard</h4>
+      <p>Dashboard in LangSmith / Braintrust / custom</p>
+    </div>
+    <div class="pipe-connector">›</div>
+    <div class="pipe-step">
+      <span class="pipe-icon">🚦</span>
+      <h4>Gate or alert</h4>
+      <p>Block PR / page Slack / approve deploy</p>
+    </div>
+  </div>
+
+  <h3>Where does the dataset live in each tool?</h3>
+  <table class="compare">
+    <thead>
+      <tr><th>Tool</th><th>Dataset lives in...</th><th>Who edits it?</th><th>How is it run?</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Google Sheets</td>
+        <td>Spreadsheet tab</td>
+        <td>PM / QA manually</td>
+        <td>Apps Script calls API, fills in "actual output" column</td>
+      </tr>
+      <tr>
+        <td>JSON/YAML in Git</td>
+        <td><code style="background:#0d1117;padding:2px 6px;border-radius:4px;font-size:12px;">evals/*.json</code> in the repo</td>
+        <td>Engineers via PR</td>
+        <td>Python script in CI/CD (GitHub Actions)</td>
+      </tr>
+      <tr>
+        <td>LangSmith</td>
+        <td>LangSmith cloud UI (dataset tab)</td>
+        <td>Engineers + PMs via UI</td>
+        <td>SDK call or CI integration auto-runs against dataset</td>
+      </tr>
+      <tr>
+        <td>Braintrust</td>
+        <td>Braintrust cloud (project → datasets)</td>
+        <td>Anyone with access via UI</td>
+        <td>SDK, CLI, or UI "Run eval" button</td>
+      </tr>
+      <tr>
+        <td>PromptFoo</td>
+        <td>YAML config file in repo</td>
+        <td>Engineers</td>
+        <td><code style="background:#0d1117;padding:2px 6px;border-radius:4px;font-size:12px;">promptfoo eval</code> CLI command</td>
+      </tr>
+      <tr>
+        <td>Custom internal</td>
+        <td>Internal database / data warehouse</td>
+        <td>Engineers + annotation team</td>
+        <td>Internal batch job system (e.g., Airflow, Concord)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+<!-- PART 5: WALMART CONTEXT -->
+<div class="section">
+  <div class="section-label label-red">Part 5 — At Scale (Walmart Context)</div>
+  <h2>🏪 What This Looks Like at a Company Like Walmart</h2>
+  <p>At a company with millions of users, the eval infrastructure is far more sophisticated than a spreadsheet.</p>
+
+  <div class="tool-grid" style="grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));">
+    <div class="tool-card">
+      <div class="tool-header"><div class="tool-icon">📋</div><div><div class="tool-name">Eval Dataset Creation</div></div></div>
+      <p>Test cases come from <strong>three sources</strong>: (1) engineers writing them manually, (2) PMs/QA writing them in an internal tool, (3) automatically sampled from real user sessions and annotated by a labeling team.</p>
+    </div>
+    <div class="tool-card">
+      <div class="tool-header"><div class="tool-icon">🏭</div><div><div class="tool-name">Storage</div></div></div>
+      <p>Stored in an internal database (e.g., BigQuery, Cosmos). Version-controlled so you can compare eval datasets over time. Integrated with Jira for tracking which evals are linked to which features.</p>
+    </div>
+    <div class="tool-card">
+      <div class="tool-header"><div class="tool-icon">⚙️</div><div><div class="tool-name">Execution</div></div></div>
+      <p>Evals run as batch jobs via internal pipelines (e.g., Concord, Airflow). Triggered by deploys, nightly schedules, or manually. Each run spins up compute, calls the AI, scores outputs, writes results back to DB.</p>
+    </div>
+    <div class="tool-card">
+      <div class="tool-header"><div class="tool-icon">📊</div><div><div class="tool-name">Results Dashboard</div></div></div>
+      <p>Internal dashboards (Tableau, custom React apps) show pass rates by category, score trends over time, regression diffs between model versions. PMs and engineers review this before every release.</p>
+    </div>
+    <div class="tool-card">
+      <div class="tool-header"><div class="tool-icon">🔗</div><div><div class="tool-name">Integration with A/B Tests</div></div></div>
+      <p>Eval scores are connected to real A/B test outcomes (GMV, ATC, sessions). You can ask: "Did the model versions that score higher on evals also win in A/B tests?" This closes the loop between offline evals and real business impact.</p>
+    </div>
+    <div class="tool-card">
+      <div class="tool-header"><div class="tool-icon">🚨</div><div><div class="tool-name">Alerting</div></div></div>
+      <p>Slack alerts when production quality dips. PagerDuty/on-call triggers if a critical metric (e.g., safety pass rate) drops below threshold. Evals become part of the reliability story, not just a dev tool.</p>
+    </div>
+  </div>
+
+  <div class="analogy green">
+    <strong>🎯 The maturity signal:</strong> You know an AI team is mature when eval results are on the same dashboard as business KPIs (GMV, conversion, NPS) — and when "our eval pass rate dropped 3%" is treated with the same urgency as "our conversion rate dropped 3%."
+  </div>
+</div>
+
+
+<!-- VERDICT -->
+<div class="verdict">
+  <h2>🎬 TL;DR</h2>
+  <table class="compare" style="background:#0d1117; margin:0;">
+    <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>Is Excel okay?</td><td>Yes — for &lt;50 cases and early exploration. Breaks at scale.</td></tr>
+      <tr><td>What's the pro standard?</td><td>LangSmith or Braintrust for dataset storage + automated runs. JSON in Git + CI/CD for code-first teams.</td></tr>
+      <tr><td>How are they run?</td><td>3 modes: manual (ad hoc), CI/CD (on every PR), scheduled batch (production monitoring)</td></tr>
+      <tr><td>At large companies?</td><td>Custom internal tooling connected to databases, batch pipelines, dashboards, and A/B test data.</td></tr>
+      <tr><td>Who runs them?</td><td>Engineers run CI/CD evals. PMs/QA review dashboards. Annotation teams create new test cases from real traffic.</td></tr>
+      <tr><td>The goal?</td><td>Evals become as automatic and trusted as unit tests — a gate, not an afterthought.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer style="margin-top:36px;">
+  AI Eval Infrastructure · From spreadsheet to enterprise pipeline · Made with ❤️ by Wibey
+</footer>
+</div>
+</body>
+</html>

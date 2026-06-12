@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRD — Walmart Homepage: Items in Banners</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --wm-blue: #0071CE;
+    --wm-blue-dark: #004F9A;
+    --wm-yellow: #FFC220;
+    --wm-yellow-dark: #E6A800;
+    --bg: #F6F7F8;
+    --surface: #FFFFFF;
+    --border: #E0E3E8;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --green: #007600;
+    --orange: #C45500;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Bogle", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 0 0 80px;
+  }
+
+  /* HERO HEADER */
+  .doc-header {
+    background: linear-gradient(135deg, var(--wm-blue) 0%, var(--wm-blue-dark) 100%);
+    color: white;
+    padding: 40px 40px 36px;
+  }
+  .doc-meta { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .doc-badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .doc-badge.yellow { background: var(--wm-yellow); color: var(--wm-blue-dark); border-color: var(--wm-yellow); }
+  .doc-header h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    letter-spacing: -0.4px;
+  }
+  .doc-header p { color: rgba(255,255,255,0.75); font-size: 15px; max-width: 700px; }
+
+  /* PAGE LAYOUT */
+  .page { max-width: 1100px; margin: 0 auto; padding: 32px 28px; }
+  .section { margin-bottom: 48px; }
+  h2 {
+    font-size: 22px; font-weight: 800; color: var(--wm-blue);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid var(--wm-yellow);
+    display: flex; align-items: center; gap: 10px;
+  }
+  h3 { font-size: 17px; font-weight: 700; color: var(--text); margin: 20px 0 10px; }
+  h4 { font-size: 15px; font-weight: 700; color: var(--wm-blue-dark); margin: 14px 0 6px; }
+  p { color: #374151; font-size: 14.5px; margin-bottom: 10px; }
+
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+
+  /* STATUS BADGES */
+  .badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .badge-a { background: rgba(0,113,206,0.1); color: var(--wm-blue); }
+  .badge-b { background: rgba(255,194,32,0.2); color: #92400e; }
+  .badge-phase { margin-left: 8px; }
+  .badge-green { background: rgba(0,118,0,0.1); color: var(--green); }
+  .badge-orange { background: rgba(196,85,0,0.1); color: var(--orange); }
+
+  /* PHONE MOCKUP */
+  .phone {
+    width: 200px;
+    background: #1a1a2e;
+    border-radius: 32px;
+    padding: 10px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    flex-shrink: 0;
+  }
+  .phone-screen {
+    background: white;
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    min-height: 380px;
+  }
+  .phone-notch {
+    background: #1a1a2e;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0 0 12px 12px;
+    margin: 0 auto;
+    width: 80px;
+  }
+  .phone-notch::after {
+    content: "";
+    width: 40px; height: 6px;
+    background: #333;
+    border-radius: 3px;
+  }
+  /* Walmart app nav bar */
+  .wm-nav {
+    background: var(--wm-blue);
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .wm-nav .logo {
+    width: 24px; height: 24px;
+    background: var(--wm-yellow);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 900; color: var(--wm-blue-dark);
+    flex-shrink: 0;
+  }
+  .wm-search {
+    background: white;
+    border-radius: 4px;
+    height: 22px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    font-size: 8px;
+    color: #999;
+  }
+  .wm-cart { color: white; font-size: 14px; flex-shrink: 0; }
+
+  /* BANNER TYPES */
+  /* HERO BANNER */
+  .hero-banner {
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    width: 100%;
+    height: 140px;
+    background: linear-gradient(135deg, #1a3a5c, #0071CE);
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    gap: 6px;
+  }
+  .hero-bg.yellow-bg { background: linear-gradient(135deg, #7B3F00, #D4820A); }
+  .hero-bg.teal-bg { background: linear-gradient(135deg, #1a4a4a, #0E7070); }
+  .hero-bg.pink-bg { background: linear-gradient(135deg, #5c1a3a, #9B1B5E); }
+  .hero-bg.green-bg { background: linear-gradient(135deg, #1a3a1a, #2E7D32); }
+  .hero-bg.gray-bg { background: linear-gradient(135deg, #2a2a2a, #4a4a4a); }
+
+  .hero-text {
+    position: absolute;
+    top: 10px; left: 10px;
+    z-index: 2;
+  }
+  .hero-text .headline { font-size: 10px; font-weight: 800; color: white; line-height: 1.2; }
+  .hero-text .sub { font-size: 7px; color: rgba(255,255,255,0.8); margin-top: 2px; }
+  .hero-text .cta {
+    margin-top: 5px;
+    background: var(--wm-yellow);
+    color: var(--wm-blue-dark);
+    font-size: 7px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* ITEM CHIPS within banner */
+  .item-strip {
+    display: flex;
+    gap: 4px;
+    padding: 6px 8px;
+    background: white;
+    overflow: hidden;
+  }
+  .item-strip.overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(255,255,255,0.95);
+    padding: 5px 8px;
+  }
+
+  .item-chip {
+    background: white;
+    border: 1px solid #e0e3e8;
+    border-radius: 6px;
+    padding: 5px;
+    text-align: center;
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+  .item-chip.dark { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); }
+  .item-img {
+    width: 100%;
+    padding-top: 100%;
+    position: relative;
+    border-radius: 4px;
+    margin-bottom: 3px;
+    overflow: hidden;
+  }
+  .item-img-inner {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  /* item colors representing different product types */
+  .bg-electronics { background: linear-gradient(135deg, #e8f0fe, #c5d7f7); }
+  .bg-fashion      { background: linear-gradient(135deg, #fce4ec, #f8bbd9); }
+  .bg-grocery      { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); }
+  .bg-home         { background: linear-gradient(135deg, #fff3e0, #ffe0b2); }
+  .bg-beauty       { background: linear-gradient(135deg, #f3e5f5, #e1bee7); }
+  .bg-sports       { background: linear-gradient(135deg, #e0f2f1, #b2dfdb); }
+  .bg-baby         { background: linear-gradient(135deg, #fef9e7, #fdebd0); }
+  .bg-toys         { background: linear-gradient(135deg, #fff8e1, #ffe082); }
+  .bg-pharmacy     { background: linear-gradient(135deg, #e8eaf6, #c5cae9); }
+  .bg-auto         { background: linear-gradient(135deg, #eceff1, #cfd8dc); }
+
+  .item-price { font-size: 7px; font-weight: 800; color: var(--wm-blue-dark); }
+  .item-price.white { color: white; }
+  .item-name { font-size: 6px; color: #555; line-height: 1.2; }
+  .item-name.white { color: rgba(255,255,255,0.9); }
+  .item-atc {
+    margin-top: 3px;
+    background: var(--wm-blue);
+    color: white;
+    font-size: 6px;
+    font-weight: 700;
+    padding: 2px 4px;
+    border-radius: 3px;
+    display: block;
+    text-align: center;
+  }
+  .item-atc.yellow { background: var(--wm-yellow); color: var(--wm-blue-dark); }
+
+  /* ADJUSTABLE BANNER */
+  .adj-banner {
+    margin: 0;
+    background: linear-gradient(135deg, #FFF8E1, #FFF0C0);
+    border-bottom: 2px solid var(--wm-yellow);
+    padding: 8px;
+  }
+  .adj-banner .adj-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px;
+  }
+  .adj-banner .adj-title { font-size: 9px; font-weight: 800; color: var(--wm-blue-dark); }
+  .adj-banner .adj-see-all { font-size: 7px; color: var(--wm-blue); }
+
+  /* ITEMS ONLY CARD */
+  .items-only {
+    background: white;
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .items-only .section-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px;
+  }
+  .items-only .sec-title { font-size: 9px; font-weight: 800; color: var(--text); }
+  .items-only .see-all { font-size: 7px; color: var(--wm-blue); font-weight: 600; }
+
+  /* DOT INDICATORS */
+  .dots { display: flex; justify-content: center; gap: 3px; padding: 5px; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: #ddd; }
+  .dot.active { background: var(--wm-blue); width: 12px; border-radius: 3px; }
+
+  /* MOCKUP SHOWCASE */
+  .mockup-row {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+  .mockup-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--wm-blue);
+    text-align: center;
+    margin-top: 10px;
+  }
+  .mockup-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 4px;
+    max-width: 200px;
+  }
+  .mockup-wrap { display: flex; flex-direction: column; align-items: center; }
+
+  /* REQUIREMENT ROWS */
+  .req-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin: 12px 0;
+  }
+  .req-table thead th {
+    background: var(--wm-blue);
+    color: white;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .req-table tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: #374151;
+    font-size: 13.5px;
+  }
+  .req-table tbody tr:last-child td { border-bottom: none; }
+  .req-table tbody tr:hover { background: #f8faff; }
+  .req-table td:first-child { font-weight: 600; color: var(--text); width: 24%; }
+
+  /* METRICS */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .metric-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--wm-blue);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .metric-card .m-icon { font-size: 28px; margin-bottom: 6px; }
+  .metric-card h4 { font-size: 14px; color: var(--text); margin: 0 0 4px; }
+  .metric-card p { font-size: 12.5px; color: var(--muted); margin: 0; }
+  .metric-card.yellow { border-top-color: var(--wm-yellow); }
+  .metric-card.green  { border-top-color: var(--green); }
+
+  /* PHASE SECTION DIVIDER */
+  .phase-divider {
+    background: linear-gradient(90deg, var(--wm-blue), var(--wm-blue-dark));
+    color: white;
+    padding: 14px 24px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 32px 0 20px;
+  }
+  .phase-divider .ph-num {
+    background: var(--wm-yellow);
+    color: var(--wm-blue-dark);
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 16px;
+    flex-shrink: 0;
+  }
+  .phase-divider h2 { font-size: 18px; border: none; padding: 0; color: white; margin: 0; }
+  .phase-divider p { color: rgba(255,255,255,0.75); font-size: 13px; margin: 2px 0 0; }
+
+  /* CONFIG TABLE */
+  .config-row {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 20px;
+    margin: 16px 0;
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--wm-blue);
+    border-radius: 10px;
+    padding: 16px;
+    align-items: center;
+  }
+  .config-row.yellow { border-left-color: var(--wm-yellow-dark); }
+  .config-num {
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--wm-blue);
+    line-height: 1;
+    text-align: center;
+  }
+  .config-num.yellow { color: var(--wm-yellow-dark); }
+  .config-num span { font-size: 13px; font-weight: 600; color: var(--muted); display: block; }
+
+  /* CATEGORY TILE */
+  .cat-tile {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    text-align: center;
+    flex: 1;
+  }
+  .cat-tile-img {
+    width: 100%;
+    padding-top: 80%;
+    position: relative;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    overflow: hidden;
+  }
+  .cat-tile-label { font-size: 7px; font-weight: 600; color: var(--text); }
+
+  footer {
+    background: var(--wm-blue);
+    color: white;
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 40px;
+  }
+
+  /* INLINE HIGHLIGHT */
+  .highlight { background: #FFF9C4; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+  .hl-blue { background: rgba(0,113,206,0.1); color: var(--wm-blue); }
+
+  ul.req-list { padding-left: 20px; }
+  ul.req-list li { margin: 6px 0; font-size: 14px; color: #374151; }
+  ul.req-list li strong { color: var(--text); }
+
+  .note {
+    background: #FFF8E1;
+    border-left: 4px solid var(--wm-yellow);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    color: #374151;
+    margin: 12px 0;
+  }
+  .note strong { color: #92400e; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="doc-header">
+  <div class="doc-meta">
+    <span class="doc-badge yellow">PRD — Draft v0.1</span>
+    <span class="doc-badge">Walmart Homepage · mWeb</span>
+    <span class="doc-badge">Phase A + Phase B</span>
+    <span class="doc-badge">Jun 2026</span>
+  </div>
+  <h1>🏠 Homepage: Items in Banner Modules</h1>
+  <p>Enable the Walmart Homepage to show purchasable items embedded directly within Hero POV and Adjustable Banner modules — with configurable item counts (1–5) and a new items-only card layout. Category tile support in Phase B.</p>
+</div>
+
+<div class="page">
+
+<!-- 1. OVERVIEW -->
+<div class="section">
+  <h2>📋 1. Overview & Problem Statement</h2>
+  <div class="card">
+    <h3>The Opportunity</h3>
+    <p>Today, Walmart's Homepage banner modules (Hero POV, Adjustable Banners) primarily serve editorial/brand content — imagery, headlines, and a CTA that takes users to a browse page. Items are only discoverable via separate item carousel modules.</p>
+    <p>Amazon's mWeb homepage embeds purchasable product tiles <strong>directly within</strong> banner modules, allowing customers to add items to cart without leaving the homepage. This reduces discovery-to-cart friction significantly and increases banner module effectiveness as a direct revenue driver (not just a traffic driver).</p>
+    <p><strong>This PRD proposes expanding Walmart's homepage banner modules to support 1–5 embedded item cards</strong>, with a new items-only card variant and optional banner backdrop configurations.</p>
+  </div>
+  <div class="card">
+    <h3>Goals</h3>
+    <ul class="req-list">
+      <li><strong>Increase HP-attributed GMV</strong> — banners become direct purchase surfaces, not just navigation</li>
+      <li><strong>Increase item ATC rate from HP</strong> — customers can add items without navigating away</li>
+      <li><strong>Give merchandisers flexible tools</strong> — configure item count and layout per banner module</li>
+      <li><strong>Maintain editorial brand quality</strong> — items enhance banners, not replace brand storytelling</li>
+      <li><strong>Improve 3P discoverability</strong> — item slots can be sourced from 3P or P13N models</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Inspiration: Amazon mWeb Homepage</h3>
+    <p>Amazon's mobile homepage combines a brand banner (imagery + headline) with item tiles in a single module — the bottom portion of the banner shows 2–4 product cards with images, names, prices, and Prime badges. This pattern drives both brand engagement (top) and direct ATC (bottom) from one module.</p>
+    <p>Walmart should adopt this pattern with our own design language: Walmart Blue + Yellow, "Add" button (not cart icon), price clarity, and Walmart value signals.</p>
+  </div>
+</div>
+
+<!-- 2. MODULE TYPES -->
+<div class="section">
+  <h2>🧩 2. Module Types</h2>
+  <div class="card">
+    <h3>Three Enhanced Module Types (Phase A)</h3>
+    <table class="req-table">
+      <thead><tr><th>Module</th><th>Description</th><th>Current State</th><th>New Capability</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Hero POV Banner</td>
+          <td>Full-width ATF module. Highest visibility slot on the page. Typically a large brand image + headline + CTA.</td>
+          <td>Editorial only — image + text + link</td>
+          <td>Supports 1–5 embedded item tiles with Add to Cart</td>
+        </tr>
+        <tr>
+          <td>Adjustable Banner</td>
+          <td>Mid-page flexible banner. Used for promotional events, seasonal moments, or category spotlights. Can be stacked.</td>
+          <td>Editorial only — image + text + link</td>
+          <td>Supports 1–5 embedded item tiles with Add to Cart</td>
+        </tr>
+        <tr>
+          <td>Items-Only Card <span class="badge badge-green">New</span></td>
+          <td>A new module variant: no banner image or background. Only item cards displayed in a clean row. Lightweight, fast-loading.</td>
+          <td>Does not exist today</td>
+          <td>2–5 item tiles with name, price, and Add to Cart. Optional header label.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PHASE A DIVIDER -->
+<div class="phase-divider">
+  <div class="ph-num">A</div>
+  <div>
+    <h2>Phase A — Items in Banners + Items-Only Card</h2>
+    <p>Hero POV Banner · Adjustable Banner · Items-Only Card · Item counts 1–5</p>
+  </div>
+</div>
+
+<!-- 3. HERO BANNER CONFIGURATIONS -->
+<div class="section">
+  <h2>🦸 3. Hero POV Banner — Item Configurations</h2>
+  <p>The Hero POV Banner sits ATF and is the first impression customers have of the Homepage. Item tiles appear in an overlay strip at the bottom of the banner image, allowing the brand creative to remain dominant while surfacing shoppable content.</p>
+
+  <!-- CONFIG: 1 ITEM -->
+  <div class="config-row">
+    <div><div class="config-num">1<span>item</span></div></div>
+    <div>
+      <h4>1 Item — Featured Product Hero</h4>
+      <p>A single large item takes 40–50% of the banner width. Best for launching a hero product (e.g., new iPhone launch, seasonal item). The item card is large enough to show image, rating, price, and Add button prominently.</p>
+      <ul class="req-list">
+        <li>Item card occupies right 40% of banner (or bottom strip)</li>
+        <li>Brand creative / headline occupies left 60%</li>
+        <li>Item: image, name (2 lines), price, ★ rating, Add to Cart button</li>
+        <li>Optional: "Sponsored" badge, savings badge</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CONFIG: 2 ITEMS -->
+  <div class="config-row">
+    <div><div class="config-num">2<span>items</span></div></div>
+    <div>
+      <h4>2 Items — Side by Side</h4>
+      <p>Two items displayed in a row below the banner image (overlay strip). Good for "compare two options" or highlighting a deal pair. Works well for accessories + product bundles.</p>
+      <ul class="req-list">
+        <li>Items displayed in a horizontal strip at bottom of banner</li>
+        <li>Each card: image, short name, price, Add button</li>
+        <li>Strip background: semi-transparent white (95% opacity)</li>
+        <li>Banner image remains full-width and visible above</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CONFIG: 3 ITEMS -->
+  <div class="config-row">
+    <div><div class="config-num">3<span>items</span></div></div>
+    <div>
+      <h4>3 Items — Featured + 2 Supporting</h4>
+      <p>Layout: 1 larger featured item (left) + 2 smaller supporting items (right, stacked vertically). Used for "main product + accessories" or "top 3 picks" moments.</p>
+      <ul class="req-list">
+        <li>Featured item: larger card with full name, price, rating, Add button</li>
+        <li>Supporting items: compact cards with image, price, Add button</li>
+        <li>OR: flat 3-item horizontal strip (equal size)</li>
+        <li>Merchandiser can choose layout variant in CMS</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CONFIG: 4 ITEMS -->
+  <div class="config-row">
+    <div><div class="config-num">4<span>items</span></div></div>
+    <div>
+      <h4>4 Items — 2×2 Grid Strip</h4>
+      <p>Four items in a 2×2 grid or a 4-item horizontal scroll strip. Best for "Top Picks" or category spotlights where multiple SKUs are relevant. Banner image may be reduced in height to accommodate the grid.</p>
+      <ul class="req-list">
+        <li>Option A: 4-item horizontal strip (equal size, scrollable if needed)</li>
+        <li>Option B: Banner image (top half) + 2×2 item grid (bottom half)</li>
+        <li>Each card: image, price, Add button (name optional at this density)</li>
+        <li>Banner headline moves to image overlay text</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CONFIG: 5 ITEMS -->
+  <div class="config-row">
+    <div><div class="config-num">5<span>items</span></div></div>
+    <div>
+      <h4>5 Items — Mini Carousel Strip</h4>
+      <p>Five items displayed in a horizontal scrollable strip below the banner. The strip shows 3.5 items at once to signal scrollability. Ideal for "Shop the Look" or curated collections.</p>
+      <ul class="req-list">
+        <li>Horizontal scrollable strip showing 3.5 items (peek pattern)</li>
+        <li>Each card: image, price, Add button</li>
+        <li>Banner image at full width above the strip</li>
+        <li>Scroll indicator dots or "Swipe" label</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Visual Mockups — Hero POV Banner Configurations</h3>
+  <div class="mockup-row">
+
+    <!-- HERO: 1 item -->
+    <div class="mockup-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="wm-nav">
+            <div class="logo">W</div>
+            <div class="wm-search">Search Walmart</div>
+            <div class="wm-cart">🛒</div>
+          </div>
+          <div class="hero-banner">
+            <div class="hero-bg pink-bg" style="height:130px; align-items:flex-start; padding-top:10px;">
+              <div class="hero-text">
+                <div class="headline">New Season<br>Fragrance</div>
+                <div class="sub">Top picks, everyday low prices</div>
+                <div class="cta">Shop all →</div>
+              </div>
+              <!-- 1 large item -->
+              <div style="position:absolute;right:8px;top:10px;bottom:10px;width:70px;background:white;border-radius:8px;padding:6px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,0.2);">
+                <div class="item-img" style="padding-top:80%;">
+                  <div class="item-img-inner bg-beauty">🧴</div>
+                </div>
+                <div class="item-price" style="margin-top:3px;">$14.97</div>
+                <div class="item-name" style="font-size:6px;color:#555;text-align:center;margin-top:1px;">Olay Body Wash 22oz</div>
+                <div class="item-atc" style="margin-top:4px;width:100%;">+ Add</div>
+              </div>
+            </div>
+            <div class="dots"><div class="dot active"></div><div class="dot"></div><div class="dot"></div></div>
+          </div>
+          <div class="adj-banner" style="margin-top:4px;">
+            <div class="adj-header"><span class="adj-title">🔥 Trending Today</span><span class="adj-see-all">See all</span></div>
+            <div class="item-strip" style="background:transparent; padding:0; gap:5px;">
+              <div class="item-chip"><div class="item-img bg-electronics"><div class="item-img-inner">🎧</div></div><div class="item-price">$29</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-grocery"><div class="item-img-inner">🥤</div></div><div class="item-price">$5.98</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-home"><div class="item-img-inner">🏺</div></div><div class="item-price">$19.99</div><div class="item-atc">Add</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-label">1 Item — Hero POV</div>
+      <div class="mockup-desc">Featured product, right-side card</div>
+    </div>
+
+    <!-- HERO: 2 items -->
+    <div class="mockup-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="wm-nav">
+            <div class="logo">W</div>
+            <div class="wm-search">Search Walmart</div>
+            <div class="wm-cart">🛒</div>
+          </div>
+          <div class="hero-banner">
+            <div class="hero-bg yellow-bg" style="height:95px; padding-bottom:0;">
+              <div class="hero-text">
+                <div class="headline">Summer Grilling<br>Deals</div>
+                <div class="sub">Save big this weekend</div>
+                <div class="cta">Shop grills →</div>
+              </div>
+            </div>
+            <!-- 2-item strip -->
+            <div style="display:flex;gap:5px;padding:6px 8px;background:white;border-bottom:1px solid #eee;">
+              <div class="item-chip" style="flex:1;">
+                <div class="item-img bg-home"><div class="item-img-inner">🍖</div></div>
+                <div class="item-price">$8.97</div>
+                <div class="item-name">Premium Burgers 2lb</div>
+                <div class="item-atc">+ Add</div>
+              </div>
+              <div class="item-chip" style="flex:1;">
+                <div class="item-img bg-home"><div class="item-img-inner">🔥</div></div>
+                <div class="item-price">$49.00</div>
+                <div class="item-name">Charcoal Grill 22in</div>
+                <div class="item-atc">+ Add</div>
+              </div>
+            </div>
+            <div class="dots"><div class="dot active"></div><div class="dot"></div><div class="dot"></div></div>
+          </div>
+          <div class="items-only" style="margin-top:2px;">
+            <div class="section-header"><span class="sec-title">Rollbacks</span><span class="see-all">See all</span></div>
+            <div style="display:flex;gap:4px;">
+              <div class="item-chip"><div class="item-img bg-grocery"><div class="item-img-inner">🧃</div></div><div class="item-price">$3.48</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-pharmacy"><div class="item-img-inner">💊</div></div><div class="item-price">$12.97</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-beauty"><div class="item-img-inner">🧼</div></div><div class="item-price">$4.99</div><div class="item-atc">Add</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-label">2 Items — Hero POV</div>
+      <div class="mockup-desc">Side-by-side strip below banner</div>
+    </div>
+
+    <!-- HERO: 3 items -->
+    <div class="mockup-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="wm-nav">
+            <div class="logo">W</div>
+            <div class="wm-search">Search Walmart</div>
+            <div class="wm-cart">🛒</div>
+          </div>
+          <div class="hero-banner">
+            <div class="hero-bg teal-bg" style="height:80px;">
+              <div class="hero-text">
+                <div class="headline">Back to School<br>Essentials</div>
+                <div class="sub">Everything they need</div>
+                <div class="cta">Shop all →</div>
+              </div>
+            </div>
+            <!-- 3-item strip -->
+            <div style="display:flex;gap:4px;padding:6px;background:white;border-bottom:1px solid #eee;">
+              <div class="item-chip" style="flex:1.4;">
+                <div class="item-img bg-electronics" style="padding-top:85%;"><div class="item-img-inner">💻</div></div>
+                <div class="item-price">$199</div>
+                <div class="item-name">Chromebook 14"</div>
+                <div class="item-atc">+ Add</div>
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
+                <div class="item-chip" style="flex:1;">
+                  <div class="item-img bg-sports" style="padding-top:65%;"><div class="item-img-inner">🎒</div></div>
+                  <div class="item-price">$24.99</div>
+                  <div class="item-atc">Add</div>
+                </div>
+                <div class="item-chip" style="flex:1;">
+                  <div class="item-img bg-baby" style="padding-top:65%;"><div class="item-img-inner">📓</div></div>
+                  <div class="item-price">$1.97</div>
+                  <div class="item-atc">Add</div>
+                </div>
+              </div>
+            </div>
+            <div class="dots"><div class="dot active"></div><div class="dot"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-label">3 Items — Hero POV</div>
+      <div class="mockup-desc">1 featured + 2 stacked</div>
+    </div>
+
+    <!-- HERO: 4 items -->
+    <div class="mockup-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="wm-nav">
+            <div class="logo">W</div>
+            <div class="wm-search">Search Walmart</div>
+            <div class="wm-cart">🛒</div>
+          </div>
+          <div class="hero-banner">
+            <div class="hero-bg" style="height:75px;background:linear-gradient(135deg,#1a3a5c,#0071CE);">
+              <div class="hero-text">
+                <div class="headline">Tech Deals</div>
+                <div class="sub">Top picks under $100</div>
+                <div class="cta">See all →</div>
+              </div>
+            </div>
+            <!-- 4-item 2x2 grid -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px;background:white;border-bottom:1px solid #eee;">
+              <div class="item-chip">
+                <div class="item-img bg-electronics" style="padding-top:70%;"><div class="item-img-inner">🎧</div></div>
+                <div class="item-price">$24.99</div>
+                <div class="item-atc">+ Add</div>
+              </div>
+              <div class="item-chip">
+                <div class="item-img bg-electronics" style="padding-top:70%;"><div class="item-img-inner">📱</div></div>
+                <div class="item-price">$89.00</div>
+                <div class="item-atc">+ Add</div>
+              </div>
+              <div class="item-chip">
+                <div class="item-img bg-electronics" style="padding-top:70%;"><div class="item-img-inner">⌚</div></div>
+                <div class="item-price">$49.00</div>
+                <div class="item-atc">+ Add</div>
+              </div>
+              <div class="item-chip">
+                <div class="item-img bg-electronics" style="padding-top:70%;"><div class="item-img-inner">🔌</div></div>
+                <div class="item-price">$14.97</div>
+                <div class="item-atc">+ Add</div>
+              </div>
+            </div>
+            <div class="dots"><div class="dot active"></div><div class="dot"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-label">4 Items — Hero POV</div>
+      <div class="mockup-desc">2×2 grid below banner</div>
+    </div>
+
+    <!-- HERO: 5 items -->
+    <div class="mockup-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="wm-nav">
+            <div class="logo">W</div>
+            <div class="wm-search">Search Walmart</div>
+            <div class="wm-cart">🛒</div>
+          </div>
+          <div class="hero-banner">
+            <div class="hero-bg green-bg" style="height:70px;">
+              <div class="hero-text">
+                <div class="headline">Fresh Picks<br>This Week</div>
+                <div class="sub">Top-rated grocery deals</div>
+              </div>
+            </div>
+            <!-- 5-item scroll strip (showing 3.5) -->
+            <div style="padding:6px 6px 2px;background:white;border-bottom:1px solid #eee;">
+              <div style="display:flex;gap:4px;overflow:hidden;">
+                <div class="item-chip" style="min-width:46px;flex-shrink:0;">
+                  <div class="item-img bg-grocery" style="padding-top:80%;"><div class="item-img-inner">🥛</div></div>
+                  <div class="item-price">$3.98</div>
+                  <div class="item-atc">Add</div>
+                </div>
+                <div class="item-chip" style="min-width:46px;flex-shrink:0;">
+                  <div class="item-img bg-grocery" style="padding-top:80%;"><div class="item-img-inner">🍓</div></div>
+                  <div class="item-price">$4.48</div>
+                  <div class="item-atc">Add</div>
+                </div>
+                <div class="item-chip" style="min-width:46px;flex-shrink:0;">
+                  <div class="item-img bg-grocery" style="padding-top:80%;"><div class="item-img-inner">🥚</div></div>
+                  <div class="item-price">$5.98</div>
+                  <div class="item-atc">Add</div>
+                </div>
+                <div class="item-chip" style="min-width:38px;flex-shrink:0;overflow:hidden;opacity:0.5;">
+                  <div class="item-img bg-grocery" style="padding-top:80%;"><div class="item-img-inner">🧀</div></div>
+                  <div class="item-price">$4.28</div>
+                </div>
+              </div>
+              <div style="text-align:center;font-size:6px;color:#999;padding:3px 0;">swipe →</div>
+            </div>
+            <div class="dots"><div class="dot active"></div><div class="dot"></div></div>
+          </div>
+          <div class="items-only">
+            <div class="section-header"><span class="sec-title">Your Picks</span><span class="see-all">See all</span></div>
+            <div style="display:flex;gap:4px;">
+              <div class="item-chip"><div class="item-img bg-home"><div class="item-img-inner">🧽</div></div><div class="item-price">$2.47</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-beauty"><div class="item-img-inner">🪥</div></div><div class="item-price">$4.97</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-grocery"><div class="item-img-inner">☕</div></div><div class="item-price">$8.97</div><div class="item-atc">Add</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-label">5 Items — Hero POV</div>
+      <div class="mockup-desc">Scrollable strip, peek pattern</div>
+    </div>
+
+  </div><!-- end mockup-row -->
+</div>
+
+<!-- 4. ADJUSTABLE BANNER CONFIGS -->
+<div class="section">
+  <h2>📐 4. Adjustable Banner — Item Configurations</h2>
+  <p>The Adjustable Banner is a mid-page module used for promotional events and curated moments. It's shorter than the Hero POV and can be stacked. Items appear below a compact banner header.</p>
+
+  <h3>Visual Mockups — Adjustable Banner Configurations</h3>
+  <div class="mockup-row">
+
+    <!-- ADJ: 1 item -->
+    <div class="mockup-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="wm-nav"><div class="logo">W</div><div class="wm-search">Search</div><div class="wm-cart">🛒</div></div>
+          <div style="background:white;border-bottom:1px solid #eee;padding:0;">
+            <div style="background:linear-gradient(90deg,#0071CE,#004F9A);padding:8px 10px;display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:9px;font-weight:800;color:white;">🏷️ Rollback</div>
+                <div style="font-size:7px;color:rgba(255,255,255,0.8);">Save on top brands</div>
+              </div>
+              <div style="font-size:7px;color:#FFC220;font-weight:700;">See all →</div>
+            </div>
+            <div style="padding:8px;display:flex;gap:8px;align-items:center;">
+              <div style="flex:1;">
+                <div class="item-img bg-electronics" style="padding-top:90%;max-width:80px;margin:0 auto;"><div class="item-img-inner">📺</div></div>
+              </div>
+              <div style="flex:2;">
+                <div style="font-size:9px;font-weight:700;color:#1a1a2e;">Samsung 55" 4K TV</div>
+                <div style="font-size:8px;color:#007600;font-weight:600;">Was $498 · Now $348</div>
+                <div style="font-size:7px;color:#666;margin:3px 0;">★★★★½ (2,847)</div>
+                <div style="background:#0071CE;color:white;font-size:8px;font-weight:700;padding:5px 10px;border-radius:4px;display:inline-block;margin-top:3px;">+ Add to cart</div>
+              </div>
+            </div>
+          </div>
+          <div class="adj-banner" style="margin-top:4px;">
+            <div class="adj-header"><span class="adj-title">Flash Deals</span><span class="adj-see-all">See all</span></div>
+            <div style="display:flex;gap:4px;">
+              <div class="item-chip"><div class="item-img bg-toys"><div class="item-img-inner">🧸</div></div><div class="item-price">$12.99</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-sports"><div class="item-img-inner">⚽</div></div><div class="item-price">$8.97</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-home"><div class="item-img-inner">🕯️</div></div><div class="item-price">$5.97</div><div class="item-atc">Add</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-label">1 Item — Adjustable</div>
+      <div class="mockup-desc">Hero product, expanded card</div>
+    </div>
+
+    <!-- ADJ: 2 items -->
+    <div class="mockup-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="wm-nav"><div class="logo">W</div><div class="wm-search">Search</div><div class="wm-cart">🛒</div></div>
+          <div class="adj-banner">
+            <div style="background:linear-gradient(90deg,#2E7D32,#1B5E20);padding:7px 10px;margin:-8px -8px 8px;display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:9px;font-weight:800;color:white;">🌿 Organic & Natural</div>
+              <div style="font-size:7px;color:#A5D6A7;">Shop all →</div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <div class="item-chip" style="flex:1;">
+                <div class="item-img bg-grocery" style="padding-top:85%;"><div class="item-img-inner">🥗</div></div>
+                <div class="item-price">$6.98</div>
+                <div class="item-name">Organic Salad Mix</div>
+                <div class="item-atc">+ Add</div>
+              </div>
+              <div class="item-chip" style="flex:1;">
+                <div class="item-img bg-grocery" style="padding-top:85%;"><div class="item-img-inner">🫐</div></div>
+                <div class="item-price">$4.98</div>
+                <div class="item-name">Organic Blueberries</div>
+                <div class="item-atc">+ Add</div>
+              </div>
+            </div>
+          </div>
+          <div class="adj-banner">
+            <div style="background:linear-gradient(90deg,#B71C1C,#7F0000);padding:7px 10px;margin:-8px -8px 8px;display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:9px;font-weight:800;color:white;">🔴 Clearance</div>
+              <div style="font-size:7px;color:#EF9A9A;">See all →</div>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <div class="item-chip"><div class="item-img bg-fashion"><div class="item-img-inner">👗</div></div><div class="item-price">$8.00</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-fashion"><div class="item-img-inner">👟</div></div><div class="item-price">$15.00</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-fashion"><div class="item-img-inner">👜</div></div><div class="item-price">$12.00</div><div class="item-atc">Add</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-label">2 Items — Adjustable</div>
+      <div class="mockup-desc">Stacked banners possible</div>
+    </div>
+
+    <!-- ITEMS ONLY CARD -->
+    <div class="mockup-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="wm-nav"><div class="logo">W</div><div class="wm-search">Search</div><div class="wm-cart">🛒</div></div>
+          <!-- NO BANNER - items only -->
+          <div class="items-only" style="background:#f8f9fa;padding:10px 8px;border-bottom:2px solid var(--wm-yellow);">
+            <div class="section-header" style="margin-bottom:8px;">
+              <span style="font-size:10px;font-weight:800;color:#1a1a2e;">Picked for You</span>
+              <span class="see-all" style="font-size:8px;">See all</span>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <div class="item-chip" style="background:white;box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+                <div class="item-img bg-electronics" style="padding-top:85%;"><div class="item-img-inner">🎮</div></div>
+                <div class="item-price">$49.99</div>
+                <div class="item-name">Joy-Con Controller</div>
+                <div class="item-atc">+ Add</div>
+              </div>
+              <div class="item-chip" style="background:white;box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+                <div class="item-img bg-home" style="padding-top:85%;"><div class="item-img-inner">🪴</div></div>
+                <div class="item-price">$12.97</div>
+                <div class="item-name">Succulent Trio Set</div>
+                <div class="item-atc">+ Add</div>
+              </div>
+              <div class="item-chip" style="background:white;box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+                <div class="item-img bg-beauty" style="padding-top:85%;"><div class="item-img-inner">💄</div></div>
+                <div class="item-price">$8.97</div>
+                <div class="item-name">Maybelline Lipstick</div>
+                <div class="item-atc">+ Add</div>
+              </div>
+            </div>
+          </div>
+          <!-- second items-only section -->
+          <div class="items-only" style="margin-top:2px;">
+            <div class="section-header">
+              <span class="sec-title">Reorder Your Favorites</span>
+              <span class="see-all">See all</span>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <div class="item-chip"><div class="item-img bg-grocery"><div class="item-img-inner">🥤</div></div><div class="item-price">$4.98</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-pharmacy"><div class="item-img-inner">🧴</div></div><div class="item-price">$7.97</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-grocery"><div class="item-img-inner">🫙</div></div><div class="item-price">$3.48</div><div class="item-atc">Add</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-label">Items-Only Card ✨ New</div>
+      <div class="mockup-desc">No banner — clean item rows only</div>
+    </div>
+
+    <!-- ADJ: 4 items -->
+    <div class="mockup-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="wm-nav"><div class="logo">W</div><div class="wm-search">Search</div><div class="wm-cart">🛒</div></div>
+          <div class="adj-banner">
+            <div style="background:linear-gradient(90deg,#4A148C,#6A1B9A);padding:7px 10px;margin:-8px -8px 8px;display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:9px;font-weight:800;color:white;">💜 Beauty Finds</div>
+              <div style="font-size:7px;color:#CE93D8;">Shop all →</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+              <div class="item-chip"><div class="item-img bg-beauty" style="padding-top:70%;"><div class="item-img-inner">🧴</div></div><div class="item-price">$9.97</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-beauty" style="padding-top:70%;"><div class="item-img-inner">💋</div></div><div class="item-price">$7.97</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-beauty" style="padding-top:70%;"><div class="item-img-inner">🌸</div></div><div class="item-price">$14.99</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-beauty" style="padding-top:70%;"><div class="item-img-inner">✨</div></div><div class="item-price">$19.97</div><div class="item-atc">Add</div></div>
+            </div>
+          </div>
+          <div class="items-only" style="margin-top:4px;">
+            <div class="section-header"><span class="sec-title">Flash Deals · 2hrs left</span><span class="see-all">See all</span></div>
+            <div style="display:flex;gap:4px;">
+              <div class="item-chip"><div class="item-img bg-electronics"><div class="item-img-inner">🖱️</div></div><div class="item-price">$19.99</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-home"><div class="item-img-inner">🕯️</div></div><div class="item-price">$6.97</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-sports"><div class="item-img-inner">🏋️</div></div><div class="item-price">$24.97</div><div class="item-atc">Add</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-label">4 Items — Adjustable</div>
+      <div class="mockup-desc">2×2 grid layout</div>
+    </div>
+
+    <!-- ADJ: 5 items -->
+    <div class="mockup-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="wm-nav"><div class="logo">W</div><div class="wm-search">Search</div><div class="wm-cart">🛒</div></div>
+          <div class="adj-banner">
+            <div style="background:linear-gradient(90deg,#E65100,#BF360C);padding:7px 10px;margin:-8px -8px 8px;display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:9px;font-weight:800;color:white;">🍂 Fall Favorites</div>
+              <div style="font-size:7px;color:#FFCCBC;">See all →</div>
+            </div>
+            <div style="display:flex;gap:4px;overflow:hidden;">
+              <div class="item-chip" style="min-width:44px;flex-shrink:0;"><div class="item-img bg-home" style="padding-top:80%;"><div class="item-img-inner">🍂</div></div><div class="item-price">$14.97</div><div class="item-atc">Add</div></div>
+              <div class="item-chip" style="min-width:44px;flex-shrink:0;"><div class="item-img bg-home" style="padding-top:80%;"><div class="item-img-inner">🕯️</div></div><div class="item-price">$8.97</div><div class="item-atc">Add</div></div>
+              <div class="item-chip" style="min-width:44px;flex-shrink:0;"><div class="item-img bg-grocery" style="padding-top:80%;"><div class="item-img-inner">🎃</div></div><div class="item-price">$4.98</div><div class="item-atc">Add</div></div>
+              <div class="item-chip" style="min-width:36px;flex-shrink:0;overflow:hidden;opacity:0.55;"><div class="item-img bg-grocery" style="padding-top:80%;"><div class="item-img-inner">🍎</div></div><div class="item-price">$3.98</div></div>
+            </div>
+            <div style="text-align:center;font-size:6px;color:#aaa;padding:2px 0;">← swipe for more →</div>
+          </div>
+          <div class="items-only" style="margin-top:4px;">
+            <div class="section-header"><span class="sec-title">Buy Again</span><span class="see-all">View history</span></div>
+            <div style="display:flex;gap:4px;">
+              <div class="item-chip"><div class="item-img bg-grocery"><div class="item-img-inner">🍕</div></div><div class="item-price">$6.48</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-pharmacy"><div class="item-img-inner">💊</div></div><div class="item-price">$12.97</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-home"><div class="item-img-inner">🧹</div></div><div class="item-price">$9.97</div><div class="item-atc">Add</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-label">5 Items — Adjustable</div>
+      <div class="mockup-desc">Scroll strip, 3.5 peek</div>
+    </div>
+
+  </div><!-- end mockup-row -->
+</div>
+
+<!-- 5. DETAILED REQUIREMENTS -->
+<div class="section">
+  <h2>📝 5. Detailed Requirements — Phase A</h2>
+
+  <h3>5.1 Item Card Spec (applies to all modules)</h3>
+  <table class="req-table">
+    <thead><tr><th>Field</th><th>Required?</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Product image</td><td><span class="badge badge-green">Required</span></td><td>Min 200×200px, white background preferred. Lazy-loaded.</td></tr>
+      <tr><td>Item name</td><td><span class="badge badge-green">Required</span></td><td>1–2 lines max. Truncate with ellipsis. Full name in tooltip.</td></tr>
+      <tr><td>Price</td><td><span class="badge badge-green">Required</span></td><td>Show sale price in blue, strikethrough original. Must show Walmart's low-price signal.</td></tr>
+      <tr><td>Add to Cart button</td><td><span class="badge badge-green">Required</span></td><td>"+ Add" label. Tap to add, then show quantity stepper inline. Matches Walmart app ATC pattern.</td></tr>
+      <tr><td>Star rating</td><td><span class="badge badge-orange">Optional</span></td><td>Show only if ≥ 4.0 and ≥ 30 reviews. Compact: ★4.5 (2.3k)</td></tr>
+      <tr><td>Badge (Rollback, Best Seller, New)</td><td><span class="badge badge-orange">Optional</span></td><td>Max 1 badge per item. Priority: Rollback > Best Seller > New.</td></tr>
+      <tr><td>Fulfillment tag</td><td><span class="badge badge-orange">Optional</span></td><td>"Free shipping" or "Pickup available" — show only if space permits (1–2 item configs).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 Banner + Items Composition Rules</h3>
+  <table class="req-table">
+    <thead><tr><th>Rule</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Banner image visibility</td><td>Banner creative (image/graphic) must remain the visual anchor. Items must NOT obscure the primary brand message. Item strip max height: 40% of total module height.</td></tr>
+      <tr><td>Min/Max item counts</td><td>Hero POV: 1–5 items. Adjustable Banner: 1–5 items. Items-Only Card: 2–5 items (min 2 for visual balance).</td></tr>
+      <tr><td>Accessibility</td><td>Each item card must have an accessible name (product title). ATC button must be keyboard and screen-reader accessible.</td></tr>
+      <tr><td>Item source</td><td>Items can be: (a) manually pinned by merchandiser in CMS, (b) served by P13N model, (c) served by best-seller/trending signal. Priority order configurable per slot.</td></tr>
+      <tr><td>No-item fallback</td><td>If item data is unavailable, module falls back to editorial-only display (current behavior). Never shows empty item slots.</td></tr>
+      <tr><td>Scroll behavior (5 items)</td><td>First 3–3.5 items visible on load (peek pattern). Swipe/scroll reveals remaining. Must not auto-scroll.</td></tr>
+      <tr><td>Dark/light banner adaption</td><td>Item cards always use white background. Item strip uses white or white-translucent background regardless of banner color scheme.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.3 Items-Only Card — New Module</h3>
+  <table class="req-table">
+    <thead><tr><th>Requirement</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>No banner image</td><td>Module has NO banner creative/background. Clean white or light-gray card only.</td></tr>
+      <tr><td>Section header</td><td>Optional title (e.g., "Picked for You", "Buy Again") with optional "See all" link.</td></tr>
+      <tr><td>Item count</td><td>2–5 items displayed. Default 3. Merchandiser configures count in CMS.</td></tr>
+      <tr><td>Item source</td><td>Strongly encouraged to use P13N model (since no editorial banner, the value is entirely in item relevance). Manual pinning allowed.</td></tr>
+      <tr><td>Use cases</td><td>"Buy Again" (past purchases), "Picked for You" (P13N recs), "Flash Deals" (time-limited), "Top Sellers" (best sellers).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.4 CMS Configuration Requirements</h3>
+  <ul class="req-list">
+    <li>Merchandiser can set <strong>item count</strong> (1–5) per module instance</li>
+    <li>Merchandiser can choose <strong>item source</strong>: manual pin, P13N, best-seller, or hybrid</li>
+    <li>Merchandiser can toggle <strong>show/hide fields</strong> per item: rating, badge, fulfillment tag</li>
+    <li>Preview in CMS must show mockup of selected item count at mobile viewport</li>
+    <li>For 3-item "featured + 2 supporting" layout, CMS allows choosing which item is featured</li>
+  </ul>
+</div>
+
+<!-- PHASE B -->
+<div class="phase-divider">
+  <div class="ph-num">B</div>
+  <div>
+    <h2>Phase B — Category Tiles</h2>
+    <p>Add category tile configurations to Hero POV and Adjustable Banner modules</p>
+  </div>
+</div>
+
+<div class="section">
+  <h2>🏷️ 6. Phase B — Category Tiles</h2>
+
+  <div class="note">
+    <strong>📌 Phase B scope:</strong> Category tiles allow a banner module to show department/category icons with labels instead of (or alongside) item cards. Best for discovery-oriented homepage moments — helping customers who don't have a specific item in mind find a category to explore.
+  </div>
+
+  <h3>Category Tile Configurations</h3>
+  <table class="req-table">
+    <thead><tr><th>Config</th><th>Description</th><th>Use Case</th></tr></thead>
+    <tbody>
+      <tr><td>Tiles only (no items)</td><td>4–6 category tiles displayed in a grid or horizontal row, no item cards. Each tile: category image + label + link.</td><td>Homepage for new/browse-mode customers. Discoverability goal.</td></tr>
+      <tr><td>Banner + tiles</td><td>Hero or Adjustable banner with a row of 4–6 category tiles in the strip (instead of items).</td><td>"Shop by Category" moments, seasonal events (Back to School).</td></tr>
+      <tr><td>Mixed: tiles + items</td><td>Banner with tiles in the top row and item cards in a second row. 4 tiles + 3 items.</td><td>Power users who want both category entry and quick ATC.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Phase B Visual Mockups</h3>
+  <div class="mockup-row">
+
+    <!-- Category tiles only -->
+    <div class="mockup-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="wm-nav"><div class="logo">W</div><div class="wm-search">Search</div><div class="wm-cart">🛒</div></div>
+          <div class="hero-banner">
+            <div class="hero-bg" style="height:75px;background:linear-gradient(135deg,#0071CE,#004F9A);">
+              <div class="hero-text">
+                <div class="headline">Shop Your<br>Way</div>
+                <div class="sub">Every department, every deal</div>
+              </div>
+            </div>
+            <!-- Category tiles strip -->
+            <div style="display:flex;gap:4px;padding:6px;background:white;border-bottom:1px solid #eee;">
+              <div style="flex:1;text-align:center;">
+                <div style="background:#e8f0fe;border-radius:8px;padding:5px;margin-bottom:3px;font-size:16px;">📱</div>
+                <div style="font-size:6.5px;font-weight:600;color:#1a1a2e;">Electronics</div>
+              </div>
+              <div style="flex:1;text-align:center;">
+                <div style="background:#e8f5e9;border-radius:8px;padding:5px;margin-bottom:3px;font-size:16px;">🛒</div>
+                <div style="font-size:6.5px;font-weight:600;color:#1a1a2e;">Grocery</div>
+              </div>
+              <div style="flex:1;text-align:center;">
+                <div style="background:#fce4ec;border-radius:8px;padding:5px;margin-bottom:3px;font-size:16px;">👗</div>
+                <div style="font-size:6.5px;font-weight:600;color:#1a1a2e;">Fashion</div>
+              </div>
+              <div style="flex:1;text-align:center;">
+                <div style="background:#fff3e0;border-radius:8px;padding:5px;margin-bottom:3px;font-size:16px;">🏠</div>
+                <div style="font-size:6.5px;font-weight:600;color:#1a1a2e;">Home</div>
+              </div>
+              <div style="flex:1;text-align:center;">
+                <div style="background:#f3e5f5;border-radius:8px;padding:5px;margin-bottom:3px;font-size:16px;">💄</div>
+                <div style="font-size:6.5px;font-weight:600;color:#1a1a2e;">Beauty</div>
+              </div>
+            </div>
+            <div class="dots"><div class="dot active"></div><div class="dot"></div></div>
+          </div>
+          <div class="items-only" style="margin-top:4px;">
+            <div class="section-header"><span class="sec-title">Trending Now</span><span class="see-all">See all</span></div>
+            <div style="display:flex;gap:4px;">
+              <div class="item-chip"><div class="item-img bg-electronics"><div class="item-img-inner">🎧</div></div><div class="item-price">$19.99</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-home"><div class="item-img-inner">🪴</div></div><div class="item-price">$12.97</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-beauty"><div class="item-img-inner">🧴</div></div><div class="item-price">$8.97</div><div class="item-atc">Add</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-label">Banner + Category Tiles</div>
+      <div class="mockup-desc">5 category tiles, discovery-first</div>
+    </div>
+
+    <!-- Mixed: tiles + items -->
+    <div class="mockup-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="wm-nav"><div class="logo">W</div><div class="wm-search">Search</div><div class="wm-cart">🛒</div></div>
+          <div class="adj-banner">
+            <div style="background:linear-gradient(90deg,#0071CE,#004F9A);padding:7px 10px;margin:-8px -8px 8px;display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:9px;font-weight:800;color:white;">🏫 Back to School</div>
+              <div style="font-size:7px;color:#90CAF9;">Shop all →</div>
+            </div>
+            <!-- tiles row -->
+            <div style="display:flex;gap:4px;margin-bottom:6px;">
+              <div style="flex:1;text-align:center;">
+                <div style="background:#e8f0fe;border-radius:6px;padding:4px;margin-bottom:2px;font-size:14px;">💻</div>
+                <div style="font-size:6px;font-weight:600;color:#1a1a2e;">Tech</div>
+              </div>
+              <div style="flex:1;text-align:center;">
+                <div style="background:#fff3e0;border-radius:6px;padding:4px;margin-bottom:2px;font-size:14px;">🎒</div>
+                <div style="font-size:6px;font-weight:600;color:#1a1a2e;">Bags</div>
+              </div>
+              <div style="flex:1;text-align:center;">
+                <div style="background:#fce4ec;border-radius:6px;padding:4px;margin-bottom:2px;font-size:14px;">🖍️</div>
+                <div style="font-size:6px;font-weight:600;color:#1a1a2e;">Supplies</div>
+              </div>
+              <div style="flex:1;text-align:center;">
+                <div style="background:#e8f5e9;border-radius:6px;padding:4px;margin-bottom:2px;font-size:14px;">👟</div>
+                <div style="font-size:6px;font-weight:600;color:#1a1a2e;">Clothes</div>
+              </div>
+            </div>
+            <div style="border-top:1px solid #eee;padding-top:6px;display:flex;gap:4px;">
+              <div class="item-chip"><div class="item-img bg-electronics" style="padding-top:75%;"><div class="item-img-inner">📓</div></div><div class="item-price">$1.97</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-electronics" style="padding-top:75%;"><div class="item-img-inner">✏️</div></div><div class="item-price">$3.97</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-sports" style="padding-top:75%;"><div class="item-img-inner">🎒</div></div><div class="item-price">$24.99</div><div class="item-atc">Add</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-label">Mixed: Tiles + Items</div>
+      <div class="mockup-desc">4 tiles (row 1) + 3 items (row 2)</div>
+    </div>
+
+    <!-- Tiles only (no banner) -->
+    <div class="mockup-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="wm-nav"><div class="logo">W</div><div class="wm-search">Search</div><div class="wm-cart">🛒</div></div>
+          <div class="items-only" style="background:#f8f9fa;padding:10px 8px;border-bottom:3px solid var(--wm-yellow);">
+            <div class="section-header" style="margin-bottom:8px;">
+              <span style="font-size:10px;font-weight:800;">Shop by Category</span>
+            </div>
+            <!-- 3x2 tile grid -->
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+              <div style="text-align:center;background:white;border-radius:8px;padding:7px 4px;border:1px solid #eee;">
+                <div style="font-size:20px;margin-bottom:3px;">🛒</div>
+                <div style="font-size:7px;font-weight:600;">Grocery</div>
+              </div>
+              <div style="text-align:center;background:white;border-radius:8px;padding:7px 4px;border:1px solid #eee;">
+                <div style="font-size:20px;margin-bottom:3px;">📱</div>
+                <div style="font-size:7px;font-weight:600;">Electronics</div>
+              </div>
+              <div style="text-align:center;background:white;border-radius:8px;padding:7px 4px;border:1px solid #eee;">
+                <div style="font-size:20px;margin-bottom:3px;">🏠</div>
+                <div style="font-size:7px;font-weight:600;">Home</div>
+              </div>
+              <div style="text-align:center;background:white;border-radius:8px;padding:7px 4px;border:1px solid #eee;">
+                <div style="font-size:20px;margin-bottom:3px;">👗</div>
+                <div style="font-size:7px;font-weight:600;">Fashion</div>
+              </div>
+              <div style="text-align:center;background:white;border-radius:8px;padding:7px 4px;border:1px solid #eee;">
+                <div style="font-size:20px;margin-bottom:3px;">🧸</div>
+                <div style="font-size:7px;font-weight:600;">Toys</div>
+              </div>
+              <div style="text-align:center;background:white;border-radius:8px;padding:7px 4px;border:1px solid var(--wm-yellow);color:var(--wm-blue);">
+                <div style="font-size:20px;margin-bottom:3px;">→</div>
+                <div style="font-size:7px;font-weight:600;color:var(--wm-blue);">All Depts</div>
+              </div>
+            </div>
+          </div>
+          <div class="items-only" style="margin-top:4px;">
+            <div class="section-header"><span class="sec-title">Your Picks</span><span class="see-all">See all</span></div>
+            <div style="display:flex;gap:4px;">
+              <div class="item-chip"><div class="item-img bg-electronics"><div class="item-img-inner">🎮</div></div><div class="item-price">$49.99</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-home"><div class="item-img-inner">🪴</div></div><div class="item-price">$12.97</div><div class="item-atc">Add</div></div>
+              <div class="item-chip"><div class="item-img bg-grocery"><div class="item-img-inner">☕</div></div><div class="item-price">$8.97</div><div class="item-atc">Add</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup-label">Category Tiles Only</div>
+      <div class="mockup-desc">3×2 grid, no banner image</div>
+    </div>
+
+  </div>
+
+  <h3>Phase B — Category Tile Requirements</h3>
+  <table class="req-table">
+    <thead><tr><th>Requirement</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Tile content</td><td>Category icon (image or emoji), category label (1–2 words), tap target = browse page for that category</td></tr>
+      <tr><td>Count</td><td>4, 5, or 6 tiles per row. Configurable in CMS. If 5, consider a "See all" tile as the 6th.</td></tr>
+      <tr><td>Personalization</td><td>Tile order can be personalized by P13N model — show categories the customer is most likely to engage with first</td></tr>
+      <tr><td>Mixed layout rule</td><td>If mixing tiles + items, tiles always appear above items (tiles = discovery, items = conversion)</td></tr>
+      <tr><td>A/B testing</td><td>Tile-only vs. items-only vs. mixed configs should be A/B tested before setting as default</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SUCCESS METRICS -->
+<div class="section">
+  <h2>📊 7. Success Metrics</h2>
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="m-icon">🛒</div>
+      <h4>HP-Attributed ATC Rate</h4>
+      <p>Primary metric. Target: +8–15% vs. control. Items in banners should drive direct cart adds.</p>
+    </div>
+    <div class="metric-card yellow">
+      <div class="m-icon">💰</div>
+      <h4>HP-Attributed GMV</h4>
+      <p>Secondary metric. Target: +5–10%. Higher ATC × maintained AOV = GMV lift.</p>
+    </div>
+    <div class="metric-card green">
+      <div class="m-icon">📈</div>
+      <h4>Banner CTR</h4>
+      <p>Monitor vs. baseline. Items may reduce editorial CTR — acceptable if ATC rate compensates.</p>
+    </div>
+    <div class="metric-card">
+      <div class="m-icon">🔄</div>
+      <h4>HP Session Length</h4>
+      <p>Watch for regression. Adding ATC should not reduce time on page significantly.</p>
+    </div>
+    <div class="metric-card yellow">
+      <div class="m-icon">🌐</div>
+      <h4>Global Orders 3P</h4>
+      <p>If items sourced from P13N/3P pool, track 3P order lift as a secondary signal.</p>
+    </div>
+    <div class="metric-card green">
+      <div class="m-icon">🏷️</div>
+      <h4>Category Tile Engagement (Phase B)</h4>
+      <p>CTR on category tiles. Target: matches or exceeds current editorial CTR.</p>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>📌 A/B Test Design:</strong> Run each item count configuration (1, 2, 3, 4, 5) against the no-items control. Do NOT test all counts simultaneously — risk of interaction effects. Recommended order: 3-item → 2-item → 4-item → 1-item → 5-item (from lowest-risk to highest-disruption).
+  </div>
+</div>
+
+<!-- OPEN QUESTIONS -->
+<div class="section">
+  <h2>❓ 8. Open Questions</h2>
+  <table class="req-table">
+    <thead><tr><th>#</th><th>Question</th><th>Owner</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Should item cards in the Hero POV banner be personalized per customer (P13N) or static (merchandiser-pinned)? Both have different GTM complexities.</td><td>PM + Eng</td><td><span class="badge badge-orange">Open</span></td></tr>
+      <tr><td>2</td><td>For the 3-item layout (1 featured + 2 supporting) — should the featured item slot support video/GIF product preview?</td><td>Design + PM</td><td><span class="badge badge-orange">Open</span></td></tr>
+      <tr><td>3</td><td>What is the ATC interaction model on the 5-item scroll strip — does quantity stepper appear inline or as a modal?</td><td>Design</td><td><span class="badge badge-orange">Open</span></td></tr>
+      <tr><td>4</td><td>How does Ads/Sponsored placement work within item slots? Can a sponsored item appear in a banner module?</td><td>Ads + PM</td><td><span class="badge badge-orange">Open</span></td></tr>
+      <tr><td>5</td><td>Phase B: Should category tiles support promotional override (e.g., during Black Friday, "Electronics" tile becomes "Black Friday Electronics")?</td><td>PM</td><td><span class="badge badge-orange">Open</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+</div><!-- end .page -->
+
+<footer>
+  Walmart Homepage PRD — Items in Banners · Phase A + Phase B · Draft v0.1 · Jun 2026 · Internal — Not for Distribution
+</footer>
+</body>
+</html>

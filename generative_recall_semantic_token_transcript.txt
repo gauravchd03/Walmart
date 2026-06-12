@@ -1,0 +1,285 @@
+Transcript: Generative Recall on Semantic Token
+Meeting Date: April 3, 2026, 03:30 PM
+Duration: ~30 minutes
+Note: First ~3:47 not captured in closed captions
+
+================================================================================
+
+[00:03:47]
+So here's some example of semantic id. Assume we have 2 items that are pretty much similar to each other, but they also have some like slight difference in the catalog. What's a semantic ID is going to show is that the prefix of the of the ID would be the same because a similar characteristics of the item itself and the perfects of the semantic ID would be different to help us tell that these 2 items, although they are similar, they are still some like difference captured here.
+
+[00:04:20]
+And the order here in the SMEC ID is in a hierarchical order to capture users difference from a like high level to a low level.
+
+[00:04:35]
+And what we are trying to do is to use this list of items represented by the semantic ID as input of a transformer, and then output would be the generated semantic ID of the next best item. And we can match this semantic ID with the customers with items codebook to get what would be the next best set of items we should surface to the customer.
+
+[00:05:01]
+So I'll pause here to see if any questions.
+
+[00:05:05]
+Thank you, Danny. A few questions. So this encoding of item into semantic ID. We would do it all at for all the variants so that prefix would be mostly similar for the variance. And the suffix would be slightly different.
+
+[00:05:24]
+Yeah, if, like, for the wrong items, but different variants, the prefix would be same. That's the suffix would be different. And if, say, it's like items from 2 completely different product categories. There's the like prefix would also be different.
+
+[00:05:40]
+Okay, so is it safe to assume it would carry the semantic ID would carry information like the colors difference between the variants, the size difference between the variants as well.
+
+[00:05:51]
+So when we generate the semantic ID, we actually first convert the item into a dense representation, which is the item embeddings of the item. So and then we do some K clustering K-means clustering on top of the item embeddings to get to generate the final codebook for the semantic ID. So basically, that is to say that if this card information is also covered in the item embedding site, we should also be able to reflect that in the semantic ID of the item.
+
+[00:06:25]
+Got it. Thank you.
+
+[00:06:27]
+Quick question. When we generated the codebook, do we consider the customer's engagement?
+
+[00:06:35]
+When we generate item code book, no customer engagement has been being involved. So basically, we just use whatever catalog information we have for the items.
+
+[00:06:45]
+Okay.
+
+[00:06:47]
+And the motivation of like we started to deep dive into this generative record for semantic ID is actually that we are seeing very severe cold start problems, and especially in Canada market. So we are. We also like do some like knowledge transfer for the are recommended for you in the Canada market. But what we see is that in the Canada market, first customer have like much customer level. They have like much less activities compared to the Us. So basically, if you look at the customer's recently viewed or ordered items, the count of those items for each customer would be very less in Canada market compared with the US market.
+
+[00:07:32]
+So in the… In the Canada market, we only have like 4% of customers with more than five distinct items in the last one month's order data. So which may set the context we would have to generate the recommendation candidate sorry, generate the candidate for the recommendation is very limited in such use case.
+
+[00:07:56]
+And we also see that there's a even more severe problems of cold storage problems, occult products. So basically, I just say that in Canada market, we have much more items that are like have no user engagement in the history. So the recommendation we currently have would be quite popularity biased.
+
+[00:08:20]
+And we actually also see like similar problems in the US market. Well, like those cold items still have a large proportion in the catalog, but it's not as severe as in Canada market.
+
+[00:08:36]
+So based on these 2 things, we were trying to like incorporate the incorporate this generative record to help us with the cross market transfer mortgage transfer and try to handle this cold start problems. And we do this test in Canada market first.
+
+[00:08:55]
+So what we've been doing is that we first build an item code book to help us like tokenize items into semantic ID using only the US data. And the SAM code book is also used to encode items in the can dynamic. So the reason we have been doing this is to put all the items from Canada market and US market in the same space so that we can learn their like item relationship despite what market the item is from.
+
+[00:09:29]
+Quick question. Why not combine the… Us. And international items and learn the code put together.
+
+[00:09:38]
+So we we start from the US item code book is that we make this assumption that we can since us have like more data. So we plan to train the generative record model with US data first. So we start with us embedding. And what we see is that we also see in scientifically merged data from the US and Canada items, item catalogs and run the codebook, the semantic ID is pretty much, um, uh. Also can have this, like, one-to-one mapping there. So basically, when we merge these 2 item embedding space from different markets. We didn't see a like huge shift in the in the like the semantic idea.
+
+[00:10:22]
+Mm-hmm. I see. Okay.
+
+[00:10:26]
+All right. Yeah. So so for the because when we also might have some like scalability issue when we try to run the RQK means to do this like item tokenization. So we try of start from a smaller set, which is using only one market, and then. I'll just save the encoder so that whenever we have some new items might not limit it to some Canada market. You might also find like maybe Mexico market or other markets. We can always use whatever exists here as encoder to encode this item token instead of like keep retraining the code book with a large item catalog.
+
+[00:11:03]
+Sure.
+
+[00:11:04]
+Oh, a quick question. I'm not sure if I understood it completely. So like, let's say, if there is not much overlap between the catalog for us market and Canada market. So would it work only if there is a good overlap between the catalog or we can reap benefits even if it is not a lot of overlap between the catalog.
+
+[00:11:23]
+Our current assumption is that there is a overlap, at least at the higher level of like product type level or product category level. So the items are pretty much so, for example, in the US team, we have like fashion related items in Canada. We also have fashion related items. Then we try to merge this to catalogs, protect categories together. But if, say, there is some like specific things that is only available in Canada markets, then we will need to maybe generate when we generate the code, but we need to also incorporate this market-specific items. So that's the built item code book. We can also incorporate this part of data. But what we see is that at least that product type level, these two markets can have the mapping there. So we our assumption is that although the items can be different, but the overall types are the same.
+
+[00:12:19]
+Got it. Thank you. And another question, Danny. So we are including only the view data, or we are also considering the transacted sequence of items as well.
+
+[00:12:29]
+When we train this data to to help like to because we are seeing like huge data sparsity in the candle market. So when we train this model, we incorporate both view and order data as users like behavior sequence use as inputs there.
+
+[00:12:44]
+Got it.
+
+[00:12:48]
+But we also know is that this like difference in the user action which can be view order or like art to card can also be actually consumed by as one of the token of the items. Basically, the current item token we have is totally built on item description. One option Louis previously tried is to also add one more action token to concatenate with the item description token, and then to consider all this as a description of user behavior. So all this can be consumed as like a token token wise and can be directly used as input of a transformer based architecture.
+
+[00:13:35]
+Got it.
+
+[00:13:37]
+And what we've been doing is that after we build this, after we tokenize the items into semantic ID for both Canada and US market, we 1st trend because you guys already have a lot of like mature model. We train with us data and use a generative frequency recommendation model. And the one thing we can we test out is that first, if we like keep the model weights as is, and directly use it in the Canada market, what's going to be the results? Another thing we do the offline test is that if, say, we already have some U.S. Data. And say, oh, we haven't much, or we can consider this as we have a mature model that is well trained. But we have some like new data that we want to fine tune on top of that. We also we also test the results of like this with fine tune.
+
+[00:14:28]
+So and, um… So this overall architecture can be used in different touch points like that is related to the next item prediction that can be recommended for you recommendation like continual shopping or reorder essential and the security feed all this. This next best title prediction can also be used as a feedback to help us like even improve the mature model we currently have in the US market.
+
+[00:14:56]
+And uh… So… here's like…
+
+[00:15:02]
+And for tamping, like, in addition to the models which you shared on the right side. If we just use the semantic tokens, can that also be used to the like for on the fundamental models like Si and CA.
+
+[00:15:20]
+Uh, for Essencia, so as long as we're trying to predict the user's like engagement for the next best set of items, we can try to do that. But for Si and Ci, one thing that when we do this like generative record. The generated items might not directly forward into the candidate set for the similar items and complementary items. So we maybe we can generate some items. So maybe we can generate some. So which means that once we have this like semantic ID output here, we might need to also do some matching in the similar item for and complementary item 4.
+
+[00:16:05]
+That doesn't make sense to you.
+
+[00:16:06]
+What I was trying to ask is, like, can we use the semantic ID to identify similar items, uh, irrespective of the sequence of customer actions?
+
+[00:16:14]
+Oh, yeah, that can definitely be due. Yeah, be done. But for the yeah.
+
+[00:16:16]
+Yeah, yeah. Well, maybe that could be another benefit.
+
+[00:16:22]
+Yeah, yeah, sure, sure. So basically, semantic ID is just designed to help us capture the similarity and the relation between 2 items.
+
+[00:16:29]
+Got it.
+
+[00:16:31]
+And the health of the QA we currently have. So basically, assume we take customers like purchase history in the pet catalog as an example, and given their like history like this, we are going to predict what's going to be the next, and some some of the treatments we have, I said. If we train the model with only like very sparse data from Canada markets. What's going to be the results? And we also try that if we train the model with us data and directly applying it into a new market or some like new new domains that haven't been like fully. What's going to be the results. And also we try if we have the material model from the US market and do some fine tuning with new data we want to target on what's going to be the results.
+
+[00:17:28]
+And here is something we can highlight. So we are looking at the performance of these different treatments for with respect to like for hot items, warm items, and cold items, especially what's going to be the performance. One thing that is most exciting is that for those, like, cold start items, which is, like, having a much smaller traffic, but taking a majority of the item catalogs we currently have. What we see is that with only the maternal mogul from the US side without any fine tuning, the result is already pretty much comparable with if we train with like completely new data with four data set from Canada markets.
+
+[00:18:01]
+But if we do a little bit fine tuning with only 30% of new data, we can see huge improvement compared with only using the sparse data we have in Canada market. And if we like improve the… And this is what we try to convey with the generative recommender. What we are going to help most is to help the cold start items and those cold start customer, which can help us extend the coverage in item side and also the customer side.
+
+[00:18:35]
+And in the future we also we will also currently running the test in with the recommended for you data, and we are trying to see is that whether the metrics is going to improve compared with what's currently recommended for you is being doing. So currently recommended for you are ranking mainly the similar item and complementary item. And what we are trying to say is that if we extend the candidates, if we extend the recommendation a little bit more by this generative record, are we going to have a higher metric or not. So actually, one motivator we have been seeing is that for the recommended for you, if we are trying to like try to recommend a similar item complementary item. But there are also a huge amount of customers. They might have some view and browsing histories before, but when they come back they they might like start some really newer journey, which is not directly related to the similar item complimentary item. So which means that the current solution for the recommended for you like, might be a little bit limited in the candidate generation, but with generative recall, we should be able to tackle that.
+
+[00:19:50]
+On this one tamping. So this is primarily on the recall. So we are seeing max gain or aha moment on the second column from right. That's us plus CA 30%. And that's primarily for the cold start items for the warm and hot, it's slightly positive. The gain is not that much. Am I reading it correctly?
+
+[00:20:08]
+Yeah. Yes, because we what we are trying to see is that there are a lot of items that have not been like fully explored. And for a lot of customers, their like history and also quite limited. They view an ordering history quite limited. So we're trying to help with that. And. Yeah, and even in the US market, we are also seeing a huge amount of items that is like having very less engagement before.
+
+[00:20:35]
+Got it. And so, basically, the main advantage we are seeing right now, till now is the recall set taking into account the cold start items.
+
+[00:20:45]
+Yeah. Yes.
+
+[00:20:46]
+Right? So if that is improved, we should see some impact on the final outcome after ranking as well.
+
+[00:20:53]
+Okay.
+
+[00:20:54]
+Yes, yes. So basically, the purpose of the recommended for you is to like nudge people to nudge returning customers to start some journey discovery journey. So like similar items or complementary items are more more explored compelled to those like cold start items. We might have.
+
+[00:21:11]
+Got it. Gone. And do we have any offline analysis on the ranking part as well, when we like any improvement on the ranking?
+
+[00:21:19]
+Uh, so that one we're still working on that. So this this ranking is based on the Canada market, and we are just trying to like also do this test for the like sorry, do this test in the Us. Recommended for you module specifically.
+
+[00:21:35]
+Yeah, we will keep you updated if any like new new evaluation results.
+
+[00:21:47]
+I can just want to confirm, uh, for the RFY, are we still using the assigned CI as the record set and apply… This work has a new ranking, or are we using this new work as the recall set and applied another ranking model on top of it?
+
+[00:22:06]
+Uh, so for the Canada market, we are still using the similar item, complementary item as the candidate set. I think it's consistent with what you guys currently have.
+
+[00:22:15]
+Mm-hmm. Uh, are we able to use this framework as the recall site generation?
+
+[00:22:23]
+Yeah, we should be able to do that as soon as we have the customers all like engagement history, and we should. We can like regenerate those recall site and save it offline in batch, so that we can merge it with a similar item complementary item we have. But we currently haven't yet deployed this in the CADA market.
+
+[00:22:44]
+Sure, sure. If we use it as what we call site generation directly, do we still need the… a ranking model on top of it.
+
+[00:23:02]
+Oh, the output score should… This one is more of like a retrieval and ranking like merged solution. So the score can directly be used as the ranking score, and we can like merge it with the ranking results of the similar item and complementary items. So. Oh, there might not… we might not need a re-ranking model on top of a ranking model on top of that. But if we want to like fine tune the performance, we can also try to re-rank the candidate set merged with whatever like rule-based similar item complementary item. And also the generative record, like do some reanking together that will also, yeah, my assumption that it might also help with the performance.
+
+[00:23:37]
+Okay.
+
+[00:23:37]
+Uh, have you tried to use it as a recourse generation and compare with the existing solution?
+
+[00:23:46]
+Yeah, we're working on that. So I I just got the data from from from John Tao. So yeah.
+
+[00:23:49]
+Okay. Okay, sounds good.
+
+[00:23:55]
+And like, should we plan to test it for the US market? Maybe as a replacement for Rfi, or maybe as a completely new model. Also, I see some… Use cases where it can be, like, completely new model over and above RFI as well. In Q2, should we plan some AB and, like, make some decision choices and plan for an AB in Q2 for US market as well?
+
+[00:24:21]
+I think we are still in the discovery stage.
+
+[00:24:25]
+Okay.
+
+[00:24:26]
+And Tanya is from international… team. So we actually don't have anyone from US team to work on this. So.
+
+[00:24:39]
+If you want to put something in the roadmap, I think discovery in Q2 makes sense. Um, we can target maybe Q3, if we have anything, uh, you know, ready to test.
+
+[00:24:52]
+Got it. So, I'll put it for discovery in Q2 in Roadmap, so that we have dedicated.
+
+[00:24:56]
+Sure, sure. Sure, sounds good.
+
+[00:25:00]
+Sounds good. Anything else, Tanning, you want to share? We should be aware of?
+
+[00:25:08]
+Oh, that's pretty much from my site.
+
+[00:25:14]
+No, I'm good, all good.
+
+[00:25:15]
+Okay, anything else from you, Jenpeng? Any questions? Okay, I think so I'll I'll also go through it again. Tell me if you can share the presentation, and maybe we can have a follow up in one or 2 weeks. And try to put it on the US discovery as well, and try thinking on some of the decision points from customer and product point of view, while we are thinking of the recall and the integrated ranking for the use market. But 2 key benefits I am seeing, at least here is like. Cross usage of… Data, food training, sports markets, and handling cold start items, both in sparse markets as well as U.S. Market. And third, benefit could be on the ranking side, which we still have to explore how much benefit we are getting there.
+
+[00:26:00]
+Yeah, sure, sounds good.
+
+[00:26:02]
+Oh, great question. So when you do the fine tune, after you do the fine tuning, you then Canada data. Do you see the improvement for the US data as well, or it's you haven't, uh… do the evaluation on the Us. Market.
+
+[00:26:27]
+Canada.
+
+[00:26:28]
+Yeah, we're also trying to do this because previously when we train, we are just testing on the like the Canada market. But what what what what we are trying to add this this feedback loop. So if the model is like fine tuning in Canada market, can it also benefit the Us. Market? Mm-hmm. Mm-hmm. We try to like work on that as well.
+
+[00:26:39]
+Okay. Okay, sounds good.
+
+[00:26:42]
+And one question, I think. So regarding the Rvi or Rti. How long? Like, what is the lookback period? Are there any constraints on the how long look back period we can have, or how how short it should be.
+
+[00:26:55]
+Uh, currently in the US, I think it's about 30-day loopback window. But for Canada, it's like a little bit longer because we are having this data privacy problem.
+
+[00:27:07]
+Got it. And would it make sense to, like, uh, do we see any benefit of checking the output. Uh, for different lookback windows, let's say last… One vehicle or three days would give me different output than last 30 days, and it could be, like, very much different set of recommendations for the customer. Does it make sense to validate or test that angle or lens as well?
+
+[00:27:37]
+Yeah, that's a very good point. From our like offline testing. What we see is that if we have a richer customer context, which means that we have longer customer item sequence here, the performance would actually improve a little bit. So if we can extend the like look back window. We might see some like very different results in the recall sites.
+
+[00:28:01]
+Aligned on that. So, like, if we expand it, we will see different results. But do we think if we like deliberately make it very short, we also might see some recent like customers would always find more recent uh, missions to be more. More relevant, or in the lack of a better word, like, more recent emissions would be always important for the customer. So, would we get a different set of, uh… recommendations if we limit the recall window, or RVI window to, let's say, shorter duration. Longer duration, I'm aligned with what you said. If we make it deliberately short window, like one day or two day, do we see any, uh… Benefit from the customer point of view, like they would only see recommendations based on the recent their recent actions or missions. So the output might be very different. Do we believe like that could be a valid hypothesis?
+
+[00:29:00]
+Yeah, totally. We actually have a I think, for the discovery tab. So we were having like very short look back window and try to capture the user context, and always like more of like recency best. And what I'm thinking is that for the recommended for you, we are focusing more of like general merchandise items, and some of the product categories in the GM items customer might have a relatively longer consideration period before they, like, finally convert and like followed by the items. But for there are also some maybe like more of, like, consumable like items. Then customer can make a quick decision once they have something like do some discovery before that. So I would say it's more of like there's always some trade-off in the residency and the… And the back window there, and this could be, like, quite different across different product markets. And if you want, we can also do some exploration there.
+
+[00:30:03]
+Sounds good. We can keep that as, like, one of the decision points, and maybe explore it once we have more fundamental outputs from it. But yeah, thank you so much, Danny.
+
+[00:30:13]
+Yeah, sure, no problem. Thank you.
+
+[00:30:14]
+Thank you.
+
+[00:30:16]
+So, so as a next step, maybe we can connect again after a few weeks, and Jianping, I'll try to push it for Q2 Discovery from my side.
+
+[00:30:22]
+All right, thank you. Goodbye.
+
+[00:30:23]
+Already. Thank you. Have a nice screen.

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>A/B Test Comparison — Test 1 vs P13N Highly Rated</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --surface: #121a2b;
+    --surface-alt: #1a2236;
+    --border: #243049;
+    --text: #e6ecf5;
+    --muted: #97a3b6;
+    --pos: #2ecc71;
+    --neg: #ff5d6c;
+    --neutral: #f1c40f;
+    --accent: #4ea3ff;
+    --accent-2: #b07cff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(180deg, #0b1220 0%, #0e1730 100%);
+    color: var(--text);
+    line-height: 1.55;
+    padding: 32px 24px 64px;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    letter-spacing: -0.3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle { color: var(--muted); font-size: 14px; }
+  h2 {
+    font-size: 20px;
+    margin: 36px 0 14px;
+    color: var(--accent);
+    border-left: 3px solid var(--accent);
+    padding-left: 10px;
+  }
+  h3 {
+    font-size: 16px;
+    margin: 22px 0 10px;
+    color: var(--accent-2);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0 20px;
+    font-size: 13.5px;
+    border: 1px solid var(--border);
+  }
+  thead th {
+    background: var(--surface-alt);
+    color: var(--text);
+    text-align: left;
+    padding: 11px 14px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(78, 163, 255, 0.04); }
+  td.metric { font-weight: 500; color: var(--text); }
+  .pos { color: var(--pos); font-weight: 600; }
+  .neg { color: var(--neg); font-weight: 600; }
+  .ns { color: var(--muted); font-weight: 400; }
+  .star { color: var(--accent); font-weight: 700; margin-left: 2px; }
+  /* Stat-sig row highlight (Walmart threshold: p ≤ 0.1) */
+  tbody tr.sig {
+    background: linear-gradient(90deg, rgba(78,163,255,0.08), rgba(78,163,255,0.02));
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  tbody tr.sig:hover { background: rgba(78,163,255,0.12); }
+  .sig-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    background: rgba(78,163,255,0.18);
+    color: var(--accent);
+    vertical-align: middle;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .pill-block { background: rgba(255,93,108,0.15); color: var(--neg); }
+  .pill-ship  { background: rgba(46,204,113,0.15); color: var(--pos); }
+  .pill-watch { background: rgba(241,196,15,0.15); color: var(--neutral); }
+  .hypothesis {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent-2);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 12px 0;
+  }
+  .hypothesis .label {
+    color: var(--accent-2);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 4px;
+  }
+  .hypothesis h4 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .hypothesis p { margin: 6px 0; color: #cdd6e4; font-size: 14px; }
+  .grid-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .card h3 { margin-top: 0; }
+  .small { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend {
+    display: flex;
+    gap: 14px;
+    margin: 8px 0 18px;
+    font-size: 12px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <h1>A/B Test Comparison — Test 1 (Variation) vs Test 2 (P13N Highly Rated)</h1>
+  <div class="subtitle">Side-by-side metric review with hypotheses and ship recommendations · Generated Jun 02, 2026 · Stat-sig threshold: <strong>p ≤ 0.10</strong> (Walmart standard)</div>
+</header>
+
+<h2>Test Setup</h2>
+<table>
+  <thead>
+    <tr><th></th><th>Test 1 — Variation</th><th>Test 2 — P13N Highly Rated</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="metric">Visitors per arm</td><td>~8.36M</td><td>~32.4M</td></tr>
+    <tr><td class="metric">Treatment</td><td>Unnamed "Variation"</td><td>P13N Highly Rated items</td></tr>
+    <tr><td class="metric">Statistical power</td><td>Lower N, larger observed lifts</td><td>Higher N, smaller lifts more sensitive</td></tr>
+  </tbody>
+</table>
+
+<div class="legend">
+  <span><span class="swatch" style="background:var(--pos);"></span> positive lift</span>
+  <span><span class="swatch" style="background:var(--neg);"></span> negative lift</span>
+  <span><span class="swatch" style="background:var(--muted);"></span> not significant</span>
+  <span><span class="sig-badge">SIG</span> stat-sig at p ≤ 0.10 — row highlighted</span>
+</div>
+
+<h2>Headline Business Metrics</h2>
+<table>
+  <thead>
+    <tr><th>Metric</th><th>Test 1 (Variation)</th><th>Test 2 (P13N Highly Rated)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="metric">Global Net GMV</td><td><span class="neg">−5.19%</span> <span class="ns">(p=0.107, ns)</span></td><td><span class="pos">+0.10%</span> <span class="ns">(p=0.23, ns)</span></td></tr>
+    <tr class="sig"><td class="metric">Global Orders 1P</td><td><span class="pos">+0.20%</span> <span class="sig-badge">SIG</span> <span class="ns">(p=0.082)</span></td><td><span class="pos">+0.02%</span> <span class="ns">(ns)</span></td></tr>
+    <tr class="sig"><td class="metric">Global Orders 3P</td><td><span class="pos">+0.56%</span> <span class="sig-badge">SIG</span></td><td><span class="pos">+0.14%</span> <span class="ns">(p=0.14, ns)</span></td></tr>
+    <tr class="sig"><td class="metric">Global Traffic</td><td><span class="pos">+0.10%</span> <span class="sig-badge">SIG</span> <span class="ns">(p=0.081)</span></td><td><span class="pos">+0.05%</span> <span class="ns">(p=0.107, ns)</span></td></tr>
+  </tbody>
+</table>
+
+<h2>HP Engagement — ATF vs BTF</h2>
+<table>
+  <thead>
+    <tr><th>Metric</th><th>Test 1</th><th>Test 2</th></tr>
+  </thead>
+  <tbody>
+    <tr class="sig"><td class="metric">HP Asset CTR (overall)</td><td><span class="neg">−5.66%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−0.50%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Asset CTR — ATF</td><td><span class="neg">−11.14%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−0.16%</span> <span class="ns">(p=0.21, ns)</span></td></tr>
+    <tr class="sig"><td class="metric">HP Asset CTR — BTF</td><td><span class="pos">+14.79%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−2.72%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Asset CTR — Item Carousel</td><td><span class="neg">−14.89%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−1.21%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Module CTR</td><td><span class="neg">−4.70%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−0.75%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Click Counts ATF</td><td><span class="neg">−8.24%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−0.18%</span> <span class="sig-badge">SIG</span> <span class="ns">(p=0.089)</span></td></tr>
+    <tr class="sig"><td class="metric">HP Click Counts BTF</td><td><span class="pos">+11.42%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−0.91%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Asset Views ATF</td><td><span class="pos">+3.87%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−0.02%</span> <span class="ns">(p=0.64, ns)</span></td></tr>
+    <tr class="sig"><td class="metric">HP Asset Views BTF</td><td><span class="neg">−3.84%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−0.37%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Asset Views Item Carousel</td><td><span class="pos">+7.54%</span> <span class="sig-badge">SIG</span></td><td><span class="pos">+0.68%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">Impressions per pageview</td><td><span class="pos">+1.57%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−0.16%</span> <span class="sig-badge">SIG</span></td></tr>
+  </tbody>
+</table>
+
+<h2>HP Add-to-Cart Behavior</h2>
+<table>
+  <thead>
+    <tr><th>Metric</th><th>Test 1</th><th>Test 2</th></tr>
+  </thead>
+  <tbody>
+    <tr class="sig"><td class="metric">HP ATC Count (overall)</td><td><span class="neg">−8.58%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−2.14%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP ATC Count — ATF</td><td><span class="neg">−21.02%</span> <span class="sig-badge">SIG</span></td><td><span class="pos">+0.08%</span> <span class="ns">(p=0.69, ns)</span></td></tr>
+    <tr class="sig"><td class="metric">HP ATC Count — BTF</td><td><span class="pos">+62.64%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−6.99%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Asset ATC Rate</td><td><span class="neg">−12.59%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−1.57%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Asset ATC — Item Carousel</td><td><span class="neg">−8.84%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−2.13%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Attributed ATC</td><td><span class="neg">−6.47%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−1.33%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP ATC Share</td><td><span class="neg">−2.69%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−0.08%</span> <span class="ns">(p=0.48, ns)</span></td></tr>
+  </tbody>
+</table>
+
+<h2>HP Attributed GMV — Channel &amp; Business Unit Mix</h2>
+<table>
+  <thead>
+    <tr><th>Metric</th><th>Test 1</th><th>Test 2</th></tr>
+  </thead>
+  <tbody>
+    <tr class="sig"><td class="metric">HP Attr GMV (total)</td><td><span class="neg">−2.68%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−0.18%</span> <span class="ns">(p=0.56, ns)</span></td></tr>
+    <tr class="sig"><td class="metric">HP Attr GMV — 1P</td><td><span class="neg">−5.58%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−1.00%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Attr GMV — 3P</td><td><span class="pos">+8.56%</span> <span class="sig-badge">SIG</span></td><td><span class="pos">+3.21%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Attr GMV — General Merch</td><td><span class="pos">+4.71%</span> <span class="sig-badge">SIG</span></td><td><span class="pos">+2.38%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Attr GMV — OG (Grocery)</td><td><span class="neg">−7.01%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−1.32%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Attr ATC — 3P</td><td><span class="pos">+9.63%</span> <span class="sig-badge">SIG</span></td><td><span class="pos">+2.17%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Attr ATC — GM</td><td><span class="pos">+1.94%</span> <span class="sig-badge">SIG</span></td><td><span class="pos">+2.30%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP Attr ATC — OG</td><td><span class="neg">−8.35%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−2.28%</span> <span class="sig-badge">SIG</span></td></tr>
+    <tr class="sig"><td class="metric">HP GMV Share</td><td><span class="neg">−3.11%</span> <span class="sig-badge">SIG</span></td><td><span class="neg">−0.26%</span> <span class="ns">(p=0.21, ns)</span></td></tr>
+  </tbody>
+</table>
+
+<h2>HP vs Site-Wide Trade-off — Hypothesis Validation</h2>
+<p style="color:var(--muted); font-size:14px; margin-top:-4px;">
+  <strong style="color:var(--text);">Hypothesis:</strong> Increased 3P ATCs on HP → broader cross-category penetration → higher visit retention → higher site-level orders for <em>both</em> 1P and 3P (even when HP-attributed metrics regress).
+</p>
+
+<h3>Step 1 — Causal chain at a glance</h3>
+<table>
+  <thead>
+    <tr><th>Causal link</th><th>Test 1 (Variation)</th><th>Test 2 (P13N Highly Rated)</th></tr>
+  </thead>
+  <tbody>
+    <tr class="sig">
+      <td class="metric">① HP 3P ATCs increase<br><span class="small">HP Attr ATC — 3P</span></td>
+      <td><span class="pos">+9.63%</span> <span class="sig-badge">SIG</span></td>
+      <td><span class="pos">+2.17%</span> <span class="sig-badge">SIG</span></td>
+    </tr>
+    <tr class="sig">
+      <td class="metric">② Cross-category broadening<br><span class="small">HP Attr ATC — GM</span></td>
+      <td><span class="pos">+1.94%</span> <span class="sig-badge">SIG</span></td>
+      <td><span class="pos">+2.30%</span> <span class="sig-badge">SIG</span></td>
+    </tr>
+    <tr class="sig">
+      <td class="metric">②a Counter-signal: OG narrows<br><span class="small">HP Attr ATC — OG</span></td>
+      <td><span class="neg">−8.35%</span> <span class="sig-badge">SIG</span></td>
+      <td><span class="neg">−2.28%</span> <span class="sig-badge">SIG</span></td>
+    </tr>
+    <tr>
+      <td class="metric">③ Visit retention proxy<br><span class="small">HP Sessions per visitor</span></td>
+      <td><span class="pos">+0.04%</span> <span class="ns">(p=0.46, ns)</span></td>
+      <td><span class="pos">+0.008%</span> <span class="ns">(p=0.82, ns)</span></td>
+    </tr>
+    <tr class="sig">
+      <td class="metric">③ Visit retention proxy<br><span class="small">Global Traffic per visitor</span></td>
+      <td><span class="pos">+0.10%</span> <span class="sig-badge">SIG</span> <span class="ns">(p=0.081)</span></td>
+      <td><span class="pos">+0.05%</span> <span class="ns">(p=0.107, ns)</span></td>
+    </tr>
+    <tr class="sig">
+      <td class="metric">④ Site-level orders — 1P<br><span class="small">global_orders_placed_1p</span></td>
+      <td><span class="pos">+0.20%</span> <span class="sig-badge">SIG</span> <span class="ns">(p=0.082)</span></td>
+      <td><span class="pos">+0.02%</span> <span class="ns">(p=0.71, ns)</span></td>
+    </tr>
+    <tr class="sig">
+      <td class="metric">④ Site-level orders — 3P<br><span class="small">global_orders_placed_3p</span></td>
+      <td><span class="pos">+0.56%</span> <span class="sig-badge">SIG</span> <span class="ns">(p=0.007)</span></td>
+      <td><span class="pos">+0.14%</span> <span class="ns">(p=0.14, ns)</span></td>
+    </tr>
+    <tr>
+      <td class="metric">⑤ Net GMV check<br><span class="small">global_net_gmv</span></td>
+      <td><span class="neg">−5.19%</span> <span class="ns">(p=0.107, ns)</span></td>
+      <td><span class="pos">+0.10%</span> <span class="ns">(p=0.23, ns)</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Step 2 — Sitewide ATC composition (Test 2 only — ATC by category)</h3>
+<p style="color:var(--muted); font-size:13px;">Test 1 did not log sitewide_*_atc metrics, so this view is unique to Test 2.</p>
+<table>
+  <thead>
+    <tr><th>Sitewide ATC category</th><th>Test 2 — P13N Highly Rated</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="metric">sitewide_cp_atc (CP/Ads-adjacent)</td><td><span class="pos">+0.01%</span> <span class="ns">(p=0.99, ns)</span></td></tr>
+    <tr class="sig"><td class="metric">sitewide_shop_atc</td><td><span class="neg">−1.34%</span> <span class="sig-badge">SIG</span> <span class="ns">(p=0.037)</span></td></tr>
+    <tr><td class="metric">sitewide_browse_atc</td><td><span class="neg">−0.47%</span> <span class="ns">(p=0.18, ns)</span></td></tr>
+    <tr><td class="metric">sitewide_gm_atc</td><td><span class="pos">+0.09%</span> <span class="ns">(p=0.36, ns)</span></td></tr>
+    <tr><td class="metric">sitewide_og_atc</td><td><span class="neg">−0.07%</span> <span class="ns">(p=0.28, ns)</span></td></tr>
+    <tr><td class="metric">sitewide_search_atc</td><td><span class="neg">−0.006%</span> <span class="ns">(p=0.94, ns)</span></td></tr>
+    <tr class="sig"><td class="metric">p13n_impressions_on_sitewide</td><td><span class="pos">+0.42%</span> <span class="sig-badge">SIG</span></td></tr>
+  </tbody>
+</table>
+
+<div class="hypothesis" style="border-left-color: var(--pos);">
+  <div class="label" style="color: var(--pos);">Verdict — Test 1 (Variation)</div>
+  <h4>✅ Hypothesis is SUPPORTED for Test 1 (with one caveat)</h4>
+  <p><strong>Supports the hypothesis:</strong></p>
+  <p>• HP-attributed metrics regress hard (Attr GMV <span class="neg">−2.68%</span>, Attr ATC <span class="neg">−6.47%</span>) — but the loss is <em>not</em> reflected at the site level.<br>
+  • Site-level orders are <strong>up significantly for BOTH 1P (<span class="pos">+0.20%</span>) and 3P (<span class="pos">+0.56%</span>)</strong> — exactly the dual lift the hypothesis predicts.<br>
+  • Global Traffic per visitor is <span class="pos">+0.10%</span> SIG — a small but real visit-retention signal.<br>
+  • HP Attr ATC 3P <span class="pos">+9.6%</span> + GM <span class="pos">+1.9%</span> is the cross-category broadening trigger; OG <span class="neg">−8.4%</span> is the offset (HP shifts away from grocery, and the freed-up demand returns through other site surfaces).</p>
+  <p><strong>Caveat:</strong> Net GMV is directionally <span class="neg">−5.19%</span> (p=0.107, ns). Site orders are up but GMV is flat-to-down — implying <strong>lower AOV / mix-shift to lower-priced items</strong>. The order-volume retention story is real; the dollar-value story is not yet validated.</p>
+  <p><strong>Net read:</strong> The retention/cross-category mechanism is real. HP is "leaking" demand into the rest of the site rather than losing it. This re-frames the HP regressions in Test 1 from "ship blocker" to "internal attribution shift."</p>
+</div>
+
+<div class="hypothesis" style="border-left-color: var(--neutral);">
+  <div class="label" style="color: var(--neutral);">Verdict — Test 2 (P13N Highly Rated)</div>
+  <h4>⚠️ Hypothesis is NOT yet validated for Test 2 — directionally consistent, but lacks site-level significance</h4>
+  <p><strong>Directionally consistent:</strong> All site-level metrics (Global Orders 1P, 3P, Traffic, Net GMV) move in the predicted positive direction.</p>
+  <p><strong>But none of the site-level upticks are stat-sig</strong> (Orders 1P p=0.71, Orders 3P p=0.14, Traffic p=0.107, Net GMV p=0.23) — despite Test 2 having ~4× the sample size of Test 1. If there were a real retention effect at this magnitude, we'd expect it to surface here.</p>
+  <p><strong>Sitewide ATC composition</strong> also doesn't support broad cross-category retention:<br>
+  • Most sitewide_*_atc are flat or slightly negative.<br>
+  • The only sig sitewide ATC is <strong>sitewide_shop_atc <span class="neg">−1.34%</span></strong> — pointing to <em>less</em> shop-funnel activity, not more.<br>
+  • p13n_impressions_on_sitewide is <span class="pos">+0.42%</span> SIG — confirming P13N reach expanded, but reach did not translate into incremental site-wide ATCs.</p>
+  <p><strong>Net read:</strong> Test 2's HP regressions are smaller, but they are <em>not</em> being offset by site-wide gains. The cross-category-penetration mechanism may simply be too weak to detect at the magnitude of change Test 2 induces on HP — or the "Highly Rated" lever doesn't actually broaden category exposure (it likely re-ranks within the same category set).</p>
+</div>
+
+<div class="hypothesis">
+  <div class="label">Why the two tests diverge on the hypothesis</div>
+  <h4>Structural vs ranking — different cross-category mechanics</h4>
+  <p>Test 1's structural reshuffle (ATF→BTF redistribution, +7.5% carousel views, OG ATC <span class="neg">−8.4%</span>) <strong>actively replaces</strong> category exposure on HP — pushing customers off OG into GM/3P and onto other site surfaces. That's a true cross-category broadening lever, and it shows up in site-level orders.</p>
+  <p>Test 2's "Highly Rated" re-ranking <strong>keeps the same category footprint</strong> — it just promotes higher-rated items within each module. There's no structural reason it would push customers to new categories or new site surfaces, which is why the site-wide retention signal doesn't materialize.</p>
+  <p><strong>Strategic implication:</strong> If we want to <em>capture</em> the HP-to-site retention lift validated in Test 1 — without Test 1's quality regressions — the design lever isn't "rank by quality." It's <strong>"intentionally broaden category exposure on HP"</strong> (e.g., cross-category recs, category breadth controls in 1:1 recs). This is consistent with our top-of-mind to drive lifecycle growth through item-focused, catered experiences.</p>
+</div>
+
+<h2>Hypotheses &amp; Trends</h2>
+
+<div class="hypothesis">
+  <div class="label">Cross-test Signal · Highest Confidence</div>
+  <h4>1. Both treatments shift mix: 1P/OG ↓, 3P/GM ↑</h4>
+  <p>The clearest cross-test pattern. Both arms reduce Online Grocery and 1P attributed GMV while lifting General Merch and 3P. Magnitudes in Test 1 are roughly <strong>3–5× larger</strong> than Test 2.</p>
+  <p><strong>Implication:</strong> Both variations dampen the OG/1P bias of the current Homepage — likely de-emphasizing grocery-heavy modules or replacing 1P-skewed inventory with broader catalog recs. Test 1 is a more aggressive lever in the same direction as Test 2.</p>
+</div>
+
+<div class="hypothesis">
+  <div class="label">Structural vs Ranking Change</div>
+  <h4>2. Test 1 shows a dramatic ATF→BTF redistribution; Test 2 does not</h4>
+  <p>Test 1: ATF clicks <span class="neg">−8.2%</span>, BTF clicks <span class="pos">+11.4%</span>; ATF ATC <span class="neg">−21%</span>, BTF ATC <span class="pos">+62.6%</span>.<br>
+  Test 2: Both ATF and BTF mostly decline.</p>
+  <p><strong>Implication:</strong> Test 1 likely involved a <strong>layout / module reordering</strong> that pushed a high-converting module below the fold (or replaced ATF inventory with lower-intent content). Test 2 (P13N Highly Rated) is an <strong>in-place ranking/quality change</strong>, not a structural reshuffle — engagement is uniformly slightly softer.</p>
+</div>
+
+<div class="hypothesis">
+  <div class="label">Personalization Quality Regression</div>
+  <h4>3. Test 1: "more views, fewer clicks" item carousel pattern</h4>
+  <p>Item carousel views <span class="pos">+7.5%</span>, CTR <span class="neg">−14.9%</span>, ATC count <span class="neg">−8.8%</span>.</p>
+  <p><strong>Implication:</strong> Test 1 increased carousel surface area or rotation but degraded item relevance. Customers see more items but engage with fewer — a classic symptom of broadening recs without preserving precision. This is the <em>opposite</em> of what HP business is asking for (greater relevance &amp; personalization).</p>
+</div>
+
+<div class="hypothesis">
+  <div class="label">Portfolio-level Verdict</div>
+  <h4>4. Test 2 (P13N Highly Rated) is GMV-neutral with a healthier mix</h4>
+  <p>Global Net GMV <span class="pos">+0.10%</span> (ns), HP Attr GMV <span class="neg">−0.18%</span> (ns), but 3P GMV <span class="pos">+3.2%</span>, GM GMV <span class="pos">+2.4%</span>, 3P ATC <span class="pos">+2.2%</span>.</p>
+  <p><strong>Implication:</strong> "Highly Rated" P13N is <strong>safe at portfolio level</strong> and <strong>net positive for Ads-adjacent surfaces</strong> (3P/GM lift directly improves CP/Ads monetization — the Yana angle). Slight engagement softening is the cost of biasing toward quality-rated items.</p>
+</div>
+
+<div class="hypothesis">
+  <div class="label">Funnel Influence Risk</div>
+  <h4>5. HP ATC Share + Attributed ATC declines = Homepage losing influence over downstream cart formation</h4>
+  <p>Both tests show this directionally; Test 1 severely (<span class="neg">−2.7%</span> share, <span class="neg">−6.5%</span> attr ATC), Test 2 mildly. Customers are still buying — they're just not being routed through HP recs.</p>
+  <p><strong>Implication:</strong> Both treatments weaken the discovery → cart funnel HP owns. For Test 1, the magnitude likely makes it a <strong>ship blocker</strong>. For Test 2, the trade-off may be acceptable given the favorable mix shift.</p>
+</div>
+
+<div class="hypothesis">
+  <div class="label">Stat Power Reminder</div>
+  <h4>6. Sample-size context matters for interpretation</h4>
+  <p>Test 1's <span class="neg">−5.2%</span> global net GMV is non-significant only because of the smaller sample. Directionally, this is a <strong>red flag</strong>, not a non-event.<br>
+  Test 2's <span class="neg">−0.18%</span> HP Attr GMV is genuinely flat, not under-powered.</p>
+</div>
+
+<h2>Recommendation Summary</h2>
+<div class="grid-two">
+  <div class="card">
+    <h3>Test 1 — Variation</h3>
+    <p><span class="pill pill-block">Do not ship</span></p>
+    <p><strong>Key concern:</strong> Large ATF engagement degradation, OG/1P GMV decline, and item-carousel relevance regression.</p>
+    <p><strong>Aligns with HP business asks?</strong> No — degrades personalization quality at ATF.</p>
+    <p><strong>Aligns with our POV?</strong> Yes directionally on mix shift, but at too high a cost on quality and HP funnel influence.</p>
+  </div>
+  <div class="card">
+    <h3>Test 2 — P13N Highly Rated</h3>
+    <p><span class="pill pill-ship">Candidate to ship</span> <span class="pill pill-watch">Monitor</span></p>
+    <p><strong>Key concern:</strong> Slight uniform HP engagement dip; balanced by 3P/GM/Ads-favorable mix and neutral global GMV.</p>
+    <p><strong>Aligns with HP business asks?</strong> Partial — improves item quality, softens ATF engagement modestly.</p>
+    <p><strong>Aligns with our POV?</strong> Yes — clean directional lift on 3P/GM (Ads revenue-supportive).</p>
+  </div>
+</div>
+
+<footer>
+  Generated for Homepage A/B test review · UCM metrics · Side-by-side analysis
+</footer>
+</div>
+</body>
+</html>

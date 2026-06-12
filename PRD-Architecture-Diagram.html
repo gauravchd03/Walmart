@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>P13N Item Injection &amp; Boost — High-Level Architecture</title>
+<style>
+  :root {
+    --navy: #1F2A44;
+    --walmart-blue: #0053E2;
+    --soft-blue: #E6EFFB;
+    --ctrl-fill: #DDE7F5;
+    --ingest-fill: #FFD66B;
+    --surface-fill: #E8F3EC;
+    --surface-line: #2C6E49;
+    --feedback-fill: #FDECE0;
+    --feedback-line: #C96E29;
+    --line: #6E7B91;
+    --muted: #57606A;
+    --text: #1F2A44;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Calibri, Arial, sans-serif;
+    color: var(--text);
+    background: #f4f6fb;
+  }
+
+  .slide {
+    max-width: 1280px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    overflow: hidden;
+  }
+
+  .title-bar {
+    background: var(--navy);
+    color: #fff;
+    padding: 18px 28px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .accent-stripe {
+    height: 4px;
+    background: var(--walmart-blue);
+  }
+
+  .canvas {
+    padding: 28px 32px 24px;
+  }
+
+  .layer-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--walmart-blue);
+    letter-spacing: 1px;
+    margin: 18px 0 8px;
+  }
+
+  .layer-label:first-child { margin-top: 0; }
+
+  .row {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .row.tight { gap: 10px; }
+  .row.wide  { gap: 24px; }
+
+  .box {
+    background: var(--soft-blue);
+    border: 1.5px solid var(--walmart-blue);
+    border-radius: 8px;
+    padding: 10px 14px;
+    text-align: center;
+    color: var(--navy);
+    flex: 1;
+    min-height: 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .box .title {
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .box .sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+
+  .box.ingest {
+    background: var(--ingest-fill);
+    border-color: var(--navy);
+  }
+  .box.ingest .title { font-size: 15px; }
+
+  .box.ctrl {
+    background: var(--ctrl-fill);
+  }
+
+  .box.surface {
+    background: var(--surface-fill);
+    border-color: var(--surface-line);
+    min-height: 48px;
+  }
+  .box.surface .title { font-size: 12px; }
+
+  .box.feedback {
+    background: var(--feedback-fill);
+    border-color: var(--feedback-line);
+  }
+
+  .box.wide {
+    flex: 2;
+  }
+  .box.full {
+    flex: 1 1 100%;
+    max-width: 760px;
+  }
+
+  /* Arrow row — vertical connector between layers */
+  .arrow {
+    display: flex;
+    justify-content: center;
+    margin: -4px 0 -4px;
+  }
+  .arrow::before {
+    content: "";
+    display: block;
+    width: 0;
+    height: 22px;
+    border-left: 2px solid var(--line);
+  }
+  .arrow::after {
+    content: "";
+    display: block;
+    margin-top: -1px;
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 8px solid var(--line);
+  }
+
+  .arrow.short::before { height: 14px; }
+
+  /* Telemetry row */
+  .feedback-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .feedback-row .h-arrow {
+    height: 0;
+    border-top: 2px solid var(--line);
+    position: relative;
+  }
+  .feedback-row .h-arrow.left::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -6px;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-right: 8px solid var(--line);
+  }
+  .feedback-row .h-arrow.right::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: -6px;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 8px solid var(--line);
+  }
+
+  .feedback-loop {
+    margin-top: 18px;
+    padding: 10px 14px;
+    border: 1.5px dashed var(--walmart-blue);
+    border-radius: 8px;
+    color: var(--walmart-blue);
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(0, 83, 226, 0.04);
+    text-align: center;
+  }
+
+  .footer {
+    padding: 0 32px 22px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .footer .legend {
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="slide">
+  <div class="title-bar">P13N Item Injection &amp; Boost — High-Level Architecture</div>
+  <div class="accent-stripe"></div>
+
+  <div class="canvas">
+
+    <div class="layer-label">INGESTION SOURCES</div>
+    <div class="row">
+      <div class="box ingest"><div class="title">Tables</div></div>
+      <div class="box ingest"><div class="title">Excel Lists</div></div>
+      <div class="box ingest"><div class="title">Merch-Curated Shelves</div></div>
+    </div>
+
+    <div class="arrow"></div>
+
+    <div class="row">
+      <div class="box full">
+        <div class="title">Item Injection Service&nbsp; [‘059]</div>
+        <div class="sub">normalize → validate → tag (source • purpose • aggressiveness_profile: Aggressive / Standard / Conservative) → publish</div>
+      </div>
+    </div>
+
+    <div class="arrow short"></div>
+
+    <div class="row">
+      <div class="box full">
+        <div class="title">Discoverability Item Store</div>
+        <div class="sub">item_id • source • purpose • profile • impressions • CTR • conv • status</div>
+      </div>
+    </div>
+
+    <div class="arrow short"></div>
+
+    <div class="layer-label">CONTROL LAYER</div>
+    <div class="row wide">
+      <div class="box ctrl">
+        <div class="title">Boost Config</div>
+        <div class="sub">Global / per-surface&nbsp; |&nbsp; intensity&nbsp; |&nbsp; min_impressions</div>
+      </div>
+      <div class="box ctrl">
+        <div class="title">Decommission Job&nbsp; [‘370]</div>
+        <div class="sub">profile-aware CTR/conv thresholds<br>+ min-impressions floor</div>
+      </div>
+    </div>
+
+    <div class="arrow short"></div>
+
+    <div class="row">
+      <div class="box full">
+        <div class="title">E/E Engine</div>
+        <div class="sub">Recall Blend (curated • behavioral • embedding • real-time)&nbsp; •&nbsp; Bandit Controls (Thompson / ε-greedy, profile-aware)</div>
+      </div>
+    </div>
+
+    <div class="arrow short"></div>
+
+    <div class="layer-label">P13N ACTIVATION SURFACES</div>
+    <div class="row tight">
+      <div class="box surface"><div class="title">PAC Page</div></div>
+      <div class="box surface"><div class="title">Cart Page</div></div>
+      <div class="box surface"><div class="title">Item Page</div></div>
+      <div class="box surface"><div class="title">Homepage Modules</div></div>
+      <div class="box surface"><div class="title">PDP Carousels</div></div>
+      <div class="box surface"><div class="title">Search Hooks</div></div>
+    </div>
+
+    <div class="arrow short"></div>
+
+    <div class="feedback-row">
+      <div class="box feedback">
+        <div class="title">Decommission Loop&nbsp; [‘370]</div>
+        <div class="sub">deactivates non-performing items</div>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:center;">
+        <div class="box" style="min-width: 240px; flex: none;">
+          <div class="title">Telemetry / KPI</div>
+          <div class="sub">impressions • CTR • conversion • GMV • lift</div>
+        </div>
+      </div>
+      <div class="box feedback">
+        <div class="title">Upstream Feedback Service</div>
+        <div class="sub">good-item promotions&nbsp; •&nbsp; bad-item reports → list owners</div>
+      </div>
+    </div>
+
+    <div class="feedback-loop">
+      ↻ Feedback loop: Decommission Loop → Item Store&nbsp; |&nbsp; Upstream Feedback → Item Injection Service
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <div><strong>Solid arrows</strong> = data flow.&nbsp; <strong>Dashed blue</strong> = feedback loop.</div>
+    <div class="legend">Config resolution precedence: <strong>surface &gt; purpose &gt; global</strong>.</div>
+  </div>
+</div>
+
+</body>
+</html>

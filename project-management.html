@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Management Dashboard</title>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 0; background: #f4f6fb; color: #111827; }
+    .page { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    header { margin-bottom: 24px; }
+    header h1 { margin: 0 0 8px; font-size: clamp(2rem, 3vw, 2.6rem); }
+    header p { margin: 0; color: #4b5563; max-width: 740px; line-height: 1.7; }
+    .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.06); padding: 24px; margin-bottom: 24px; }
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .form-row { display: grid; gap: 10px; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    input, textarea, select { width: 100%; border: 1px solid #d1d5db; border-radius: 12px; padding: 12px 14px; background: #fafafa; font-size: 14px; color: #111827; }
+    textarea { min-height: 100px; resize: vertical; }
+    button { border: none; border-radius: 12px; padding: 12px 18px; font-size: 14px; cursor: pointer; transition: transform .12s ease, box-shadow .15s ease; }
+    button:hover { transform: translateY(-1px); }
+    .btn-primary { background: #2563eb; color: white; box-shadow: 0 10px 20px rgba(37, 99, 235, 0.18); }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .btn-danger { background: #dc2626; color: white; }
+    .project-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+    .project-table th, .project-table td { padding: 14px 16px; text-align: left; vertical-align: top; }
+    .project-table th { color: #374151; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+    .project-row { background: white; border: 1px solid #e5e7eb; border-radius: 16px; }
+    .project-row td { border: none; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .chip.status { background: #e0f2fe; color: #0369a1; }
+    .chip.priority { background: #fde68a; color: #92400e; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .filter-controls { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+    .filter-controls input, .filter-controls select { max-width: 280px; }
+    .badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 700; background: #eef2ff; color: #1d4ed8; }
+    .project-summary { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .project-summary span { margin: 0; }
+    .project-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+    .project-table th, .project-table td { padding: 14px 16px; text-align: left; vertical-align: top; }
+    .project-table th { color: #374151; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+    .project-row { background: white; border: 1px solid #e5e7eb; border-radius: 16px; }
+    .project-row td { border: none; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .chip.status { background: #e0f2fe; color: #0369a1; }
+    .chip.priority { background: #fde68a; color: #92400e; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .links a { color: #2563eb; text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); align-items: center; justify-content: center; padding: 20px; z-index: 1000; }
+    .modal { width: min(760px, 100%); background: white; border-radius: 22px; padding: 24px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2); }
+    .summary-checkbox-list { display: grid; gap: 10px; max-height: 360px; overflow: auto; margin-top: 16px; padding-right: 6px; }
+    .summary-checkbox-row { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid #e5e7eb; border-radius: 16px; background: #f8fafc; }
+    .summary-checkbox-row input { margin-top: 4px; }
+    .summary-checkbox-row strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .summary-checkbox-row span { color: #475569; font-size: 13px; line-height: 1.5; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media print {
+      body { background: white; color: black; }
+      .page { box-shadow: none; margin: 0; padding: 0; }
+      .panel, .actions, header, #project-board-controls { display: none !important; }
+      .print-panel { display: block !important; }
+      .print-panel h2 { margin-top: 0; }
+      .print-project { page-break-inside: avoid; border: 1px solid #d1d5db; padding: 14px; margin-bottom: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Project Management Dashboard</h1>
+      <p>Track your ongoing projects in one place. Add new projects, edit details, and save your board locally in the browser. The first project is preloaded for "Blending seasonal messages into MMSIG."</p>
+    </header>
+
+    <section class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:16px;">
+        <div>
+          <h2 style="margin:0;">Project board</h2>
+          <p style="margin:6px 0 0; color:#4b5563;">Click a project row to load it into the form for editing.</p>
+        </div>
+        <div class="actions">
+          <button id="load-sample" class="btn-secondary">Reset sample</button>
+          <button id="clear-storage" class="btn-danger">Clear all saved</button>
+          <button id="print-summary" class="btn-primary">Create summary</button>
+          <button id="show-next-steps" class="btn-secondary">Check next steps</button>
+        </div>
+      </div>
+
+      <div id="project-board-controls" class="filter-controls">
+        <input id="project-search" type="search" placeholder="Search projects or owners" />
+        <select id="filter-status">
+          <option value="">All statuses</option>
+          <option value="Discovery">Discovery</option>
+          <option value="in-dev">in-dev</option>
+          <option value="testing">testing</option>
+          <option value="launched">launched</option>
+        </select>
+        <select id="filter-priority">
+          <option value="">All priorities</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+
+      <div id="status-summary" class="project-summary"></div>
+      <div id="project-count" style="margin-bottom:14px; color:#374151; font-size:14px;"></div>
+      <table class="project-table" id="project-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Stack rank</th>
+            <th>Details</th>
+            <th>Next steps</th>
+            <th>Links</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="project-list"></tbody>
+      </table>
+
+      <section id="all-next-steps-panel" class="panel" style="display:none; margin-top: 20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0;">Next steps for all projects</h2>
+            <p style="margin:6px 0 0; color:#4b5563; font-size:14px;">Review or edit the consolidated next-step summaries for selected projects.</p>
+          </div>
+          <div class="actions">
+            <button id="edit-all-next-steps" class="btn-secondary">Edit</button>
+            <button id="save-all-next-steps" class="btn-primary" style="display:none;">Save all</button>
+            <button id="cancel-all-next-steps" class="btn-secondary" style="display:none;">Cancel</button>
+          </div>
+        </div>
+        <div id="all-next-steps-list" style="display:grid; gap:16px;"></div>
+        <textarea id="all-next-steps-editor" style="display:none; width:100%; min-height:220px; border:1px solid #d1d5db; border-radius:14px; padding:16px; font-family:inherit; font-size:14px; line-height:1.6; margin-top:16px; white-space:pre-wrap;"></textarea>
+      </section>
+      <div id="summary-modal" class="modal-overlay">
+        <div class="modal">
+          <h2 style="margin-top:0;">Choose projects for summary</h2>
+          <p style="margin:10px 0 0; color:#475569;">Select the projects to include in the published HTML summary.</p>
+          <div id="summary-project-checkboxes" class="summary-checkbox-list"></div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:20px;">
+            <button id="summary-select-all" class="btn-secondary">Select all</button>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <button id="summary-cancel" class="btn-secondary">Cancel</button>
+              <button id="summary-create" class="btn-primary">Create summary</button>
+            </div>
+          </div>
+          <p style="margin:16px 0 0; color:#6b7280; font-size:13px;">The generated HTML opens in a new tab and can be saved or published internally.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:0;">Project details</h2>
+      <div class="grid grid-2">
+        <div class="form-row">
+          <label for="project-name">Project name</label>
+          <input id="project-name" placeholder="Project title" />
+        </div>
+        <div class="form-row">
+          <label for="project-status">Status</label>
+          <select id="project-status">
+            <option>Discovery</option>
+            <option>in-dev</option>
+            <option>testing</option>
+            <option>launched</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="project-priority">Priority</label>
+          <select id="project-priority">
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="project-stack-rank">Stack rank</label>
+          <input id="project-stack-rank" type="number" min="1" step="1" placeholder="1" />
+        </div>
+        <div class="form-row">
+          <label for="project-owner">Owner / Team</label>
+          <input id="project-owner" placeholder="Owner or team name" />
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-top:16px;">
+        <label for="project-description">Description</label>
+        <textarea id="project-description" placeholder="Add project summary, goals, and notes."></textarea>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:16px;">
+        <div class="form-row">
+          <label for="project-test-plan">Test plan link</label>
+          <input id="project-test-plan" placeholder="https://..." />
+        </div>
+        <div class="form-row">
+          <label for="project-expo">Expo link</label>
+          <input id="project-expo" placeholder="https://..." />
+        </div>
+        <div class="form-row">
+          <label for="project-opif">OPIF / Jira link</label>
+          <input id="project-opif" placeholder="https://..." />
+        </div>
+        <div class="form-row">
+          <label for="project-prd">PRD link</label>
+          <input id="project-prd" placeholder="https://..." />
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-top:16px;">
+        <label for="project-next-steps">Next steps</label>
+        <textarea id="project-next-steps" placeholder="Capture immediate next actions, blockers, or follow-up items."></textarea>
+      </div>
+
+      <div class="form-row" style="margin-top:16px;">
+        <label for="project-customer-problem">Customer problem</label>
+        <textarea id="project-customer-problem" placeholder="Summarize the customer problem from PRD or test plan."></textarea>
+      </div>
+      <div class="form-row" style="margin-top:16px;">
+        <label for="project-solution">Solution</label>
+        <textarea id="project-solution" placeholder="Summarize the solution from PRD or test plan."></textarea>
+      </div>
+      <div class="form-row" style="margin-top:16px;">
+        <label for="project-hypothesis">Hypothesis</label>
+        <textarea id="project-hypothesis" placeholder="Summarize the hypothesis from PRD or test plan."></textarea>
+      </div>
+      <div class="form-row" style="margin-top:16px;">
+        <label for="project-analytics">Analytics dashboards and readouts</label>
+        <textarea id="project-analytics" placeholder="Note dashboards, key readouts, or analytics dependencies."></textarea>
+      </div>
+
+      <div style="margin-top:10px; color:#475569; font-size:13px;">When PRD or test plan links change, update the Customer problem, Solution, and Hypothesis fields to match.</div>
+
+      <div class="actions" style="margin-top:18px;">
+        <button id="save-project" class="btn-primary">Add / Update project</button>
+        <button id="clear-form" class="btn-secondary">Clear form</button>
+        <button id="export-projects" class="btn-secondary">Export JSON</button>
+        <button id="import-projects" class="btn-secondary">Import JSON</button>
+      </div>
+    </section>
+
+    <section class="panel" style="background:#eff6ff;">
+      <h2 style="margin-top:0;">How to use</h2>
+      <ul style="color:#334155; line-height:1.8;">
+        <li>Enter project metadata and links, then click <strong>Add / Update project</strong>.</li>
+        <li>Click any row in the table to load that project into the form for editing.</li>
+        <li>Use <strong>Export JSON</strong> to copy your board data, or <strong>Import JSON</strong> to restore it.</li>
+        <li>All saved projects are stored in browser local storage so the page remains editable locally.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    const storageKey = 'projectManagementProjects';
+    let projects = [];
+    let editingIndex = null;
+
+    const selectors = {
+      name: document.getElementById('project-name'),
+      description: document.getElementById('project-description'),
+      status: document.getElementById('project-status'),
+      priority: document.getElementById('project-priority'),
+      owner: document.getElementById('project-owner'),
+      testPlan: document.getElementById('project-test-plan'),
+      expo: document.getElementById('project-expo'),
+      opif: document.getElementById('project-opif'),
+      prd: document.getElementById('project-prd'),
+      stackRank: document.getElementById('project-stack-rank'),
+      nextSteps: document.getElementById('project-next-steps'),
+      customerProblem: document.getElementById('project-customer-problem'),
+      solution: document.getElementById('project-solution'),
+      hypothesis: document.getElementById('project-hypothesis'),
+      analytics: document.getElementById('project-analytics'),
+      saveButton: document.getElementById('save-project'),
+      clearButton: document.getElementById('clear-form'),
+      exportButton: document.getElementById('export-projects'),
+      importButton: document.getElementById('import-projects'),
+      clearStorage: document.getElementById('clear-storage'),
+      loadSample: document.getElementById('load-sample'),
+      printButton: document.getElementById('print-summary'),
+      showNextStepsButton: document.getElementById('show-next-steps'),
+      searchInput: document.getElementById('project-search'),
+      filterStatus: document.getElementById('filter-status'),
+      filterPriority: document.getElementById('filter-priority'),
+      allNextStepsPanel: document.getElementById('all-next-steps-panel'),
+      allNextStepsList: document.getElementById('all-next-steps-list'),
+      allNextStepsEditor: document.getElementById('all-next-steps-editor'),
+      editAllNextStepsButton: document.getElementById('edit-all-next-steps'),
+      saveAllNextStepsButton: document.getElementById('save-all-next-steps'),
+      cancelAllNextStepsButton: document.getElementById('cancel-all-next-steps'),
+      projectList: document.getElementById('project-list'),
+      projectCount: document.getElementById('project-count'),
+      statusSummary: document.getElementById('status-summary'),
+      summaryModal: document.getElementById('summary-modal'),
+      summaryCheckboxes: document.getElementById('summary-project-checkboxes'),
+      summarySelectAll: document.getElementById('summary-select-all'),
+      summaryCancel: document.getElementById('summary-cancel'),
+      summaryCreate: document.getElementById('summary-create'),
+    };
+
+    const sampleProject = {
+      name: 'Blending seasonal messages into MMSIG',
+      description: 'Track the experiment for blending seasonal messages into p13n MMSIG with Ads. Includes test plan, expo treatment, OPIF/Jira, and PRD links.',
+      status: 'in-dev',
+      priority: 'High',
+      owner: 'GPEXPT / p13n',
+      testPlan: 'https://confluence.walmart.com/display/GPEXPT/Blend+seasonal+messages+%28with+Ads%29+into+p13n+MM+SIG',
+      expo: 'https://expo.prod.walmart.com/USGM_MOBILE_PROD/experiment/7d7a463d-f988-4272-8449-4b6ef0ef54b5/treatments',
+      opif: 'https://jira.walmart.com/browse/OPIF-323369',
+      prd: 'https://confluence.walmart.com/pages/viewpage.action?pageId=3305641068',
+      stackRank: 1,
+      nextSteps: 'Add a quick summary of next tasks and any dependencies.',
+      customerProblem: 'Customers rely on multiple value signals—such as ratings, bestseller status, and delivery speed—when making purchase decisions. However, these signals are not consistently surfaced in a personalized way on the Homepage, creating decision friction and potentially reducing conversion.',
+      solution: 'Introduce personalized recommendations powered by the Top Rated model on the Homepage. The model surfaces items that are both highly rated and relevant to the customer by identifying the intersection of RVI item product types (PTs) and top-rated items within those PTs that are most similar to the anchor item. In addition, the experience incorporates boosted and blended ads to improve CP.',
+      hypothesis: 'Surfacing personalized value signals directly on the Homepage through Top Rated recommendations will reduce customer decision friction, leading to higher engagement and conversion, while the inclusion of boosted and blended ads will drive incremental revenue.',
+      analytics: 'Dashboard: MMM readout, lift tracking, and performance signal dashboard. Readouts include CTR, CVR, and revenue impact.',
+      sourcePrdUrl: 'https://confluence.walmart.com/pages/viewpage.action?pageId=3305641068',
+      sourceTestPlanUrl: 'https://confluence.walmart.com/display/GPEXPT/Blend+seasonal+messages+%28with+Ads%29+into+p13n+MM+SIG',
+      needsReview: false,
+      notes: '',
+      createdAt: new Date().toISOString(),
+    };
+
+    function saveProjects() {
+      window.localStorage.setItem(storageKey, JSON.stringify(projects));
+      renderProjects();
+    }
+
+    function loadProjects() {
+      const stored = window.localStorage.getItem(storageKey);
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) {
+            projects = parsed;
+            renderProjects();
+            return;
+          }
+        } catch (err) {
+          console.warn('Could not parse project storage', err);
+        }
+      }
+      projects = [sampleProject];
+      saveProjects();
+    }
+
+    function getFilteredProjects() {
+      const searchTerm = selectors.searchInput.value.trim().toLowerCase();
+      const statusFilter = selectors.filterStatus.value;
+      const priorityFilter = selectors.filterPriority.value;
+      return projects
+        .map((project, index) => ({ project, index }))
+        .filter(({ project }) => {
+          const matchesSearch = !searchTerm || [project.name, project.owner, project.description, project.status, project.priority]
+            .filter(Boolean)
+            .some(value => value.toLowerCase().includes(searchTerm));
+          const matchesStatus = !statusFilter || project.status === statusFilter;
+          const matchesPriority = !priorityFilter || project.priority === priorityFilter;
+          return matchesSearch && matchesStatus && matchesPriority;
+        });
+    }
+
+    function renderStatusSummary(filtered) {
+      const categories = ['Discovery', 'in-dev', 'testing', 'launched'];
+      const counts = categories.map(status => ({ status, count: filtered.filter(item => item.project.status === status).length }));
+      const ranks = filtered.map(item => item.project.stackRank).filter(rank => rank != null).sort((a, b) => a - b);
+      let rankInfo = 'Rank: none';
+      if (ranks.length) {
+        rankInfo = `Rank min ${ranks[0]}, max ${ranks[ranks.length - 1]}`;
+      }
+      selectors.statusSummary.innerHTML = counts.map(group => `<span class="badge">${group.status}: ${group.count}</span>`).join('') + `<span class="badge">${rankInfo}</span>`;
+    }
+
+    function renderProjects() {
+      const filteredProjects = getFilteredProjects();
+      selectors.projectList.innerHTML = '';
+      selectors.projectCount.textContent = `Showing ${filteredProjects.length} of ${projects.length} saved projects`;
+      renderStatusSummary(filteredProjects);
+      filteredProjects.forEach(({ project, index }) => {
+        const row = document.createElement('tr');
+        row.className = 'project-row';
+        row.innerHTML = `
+          <td><strong>${escapeHtml(project.name)}</strong><div style="color:#6b7280; margin-top:8px;">${escapeHtml(project.owner || 'No owner')}</div></td>
+          <td>${project.stackRank != null ? escapeHtml(String(project.stackRank)) : '—'}</td>
+          <td>
+            <div style="margin-bottom:8px;">${escapeHtml(project.description || 'No summary')}</div>
+            <span class="chip status">${escapeHtml(project.status)}</span>
+            <span class="chip priority">${escapeHtml(project.priority)}</span>
+            ${project.needsReview ? '<div class="badge" style="background:#fee2e2; color:#b91c1c;">Review fields</div>' : ''}
+          </td>
+          <td>${escapeHtml(project.nextSteps || 'No next steps')}</td>
+          <td class="links">
+            ${linkHtml('Test plan', project.testPlan)}
+            ${linkHtml('Expo', project.expo)}
+            ${linkHtml('OPIF/Jira', project.opif)}
+            ${linkHtml('PRD', project.prd)}
+          </td>
+          <td style="min-width: 140px;">
+            <div class="actions">
+              <button class="btn-secondary" data-action="edit" data-index="${index}">Edit</button>
+              <button class="btn-danger" data-action="delete" data-index="${index}">Delete</button>
+            </div>
+          </td>
+        `;
+
+        selectors.projectList.appendChild(row);
+      });
+
+      selectors.projectList.querySelectorAll('button').forEach(button => {
+        button.addEventListener('click', handleRowAction);
+      });
+    }
+
+    function escapeHtml(value) {
+      if (!value) return '';
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function linkHtml(label, href) {
+      if (!href) return '';
+      const safe = escapeHtml(href);
+      return `<div><a href="${safe}" target="_blank" rel="noopener noreferrer">${label}</a></div>`;
+    }
+
+    function handleRowAction(event) {
+      const button = event.currentTarget;
+      const action = button.dataset.action;
+      const index = Number(button.dataset.index);
+      if (action === 'edit') {
+        loadProjectIntoForm(index);
+      } else if (action === 'delete') {
+        if (!confirm('Delete this project?')) return;
+        const password = prompt('Enter the delete password to confirm:');
+        if (password !== 'gaurav') {
+          alert('Delete canceled: invalid password.');
+          return;
+        }
+        projects.splice(index, 1);
+        saveProjects();
+      }
+    }
+
+    function loadProjectIntoForm(index) {
+      const project = projects[index];
+      editingIndex = index;
+      selectors.name.value = project.name || '';
+      selectors.description.value = project.description || '';
+      selectors.status.value = project.status || 'Discovery';
+      selectors.priority.value = project.priority || 'Medium';
+      selectors.owner.value = project.owner || '';
+      selectors.testPlan.value = project.testPlan || '';
+      selectors.expo.value = project.expo || '';
+      selectors.opif.value = project.opif || '';
+      selectors.prd.value = project.prd || '';
+      selectors.stackRank.value = project.stackRank != null ? project.stackRank : '';
+      selectors.nextSteps.value = project.nextSteps || '';
+      selectors.customerProblem.value = project.customerProblem || '';
+      selectors.solution.value = project.solution || '';
+      selectors.hypothesis.value = project.hypothesis || '';
+      selectors.analytics.value = project.analytics || '';
+      selectors.analytics.value = project.analytics || '';
+      selectors.saveButton.textContent = 'Update project';
+    }
+
+    function getFormData() {
+      return {
+        name: selectors.name.value.trim(),
+        description: selectors.description.value.trim(),
+        status: selectors.status.value,
+        priority: selectors.priority.value,
+        owner: selectors.owner.value.trim(),
+        testPlan: selectors.testPlan.value.trim(),
+        expo: selectors.expo.value.trim(),
+        opif: selectors.opif.value.trim(),
+        prd: selectors.prd.value.trim(),
+        stackRank: selectors.stackRank.value ? Number(selectors.stackRank.value) : null,
+        nextSteps: selectors.nextSteps.value.trim(),
+        customerProblem: selectors.customerProblem.value.trim(),
+        solution: selectors.solution.value.trim(),
+        hypothesis: selectors.hypothesis.value.trim(),
+        analytics: selectors.analytics.value.trim(),
+        sourcePrdUrl: selectors.prd.value.trim(),
+        sourceTestPlanUrl: selectors.testPlan.value.trim(),
+        needsReview: false,
+        createdAt: new Date().toISOString(),
+      };
+    }
+
+    function handleSaveProject() {
+      const project = getFormData();
+      if (!project.name) {
+        alert('Please provide a project name.');
+        return;
+      }
+
+      if (editingIndex !== null && projects[editingIndex]) {
+        const existing = projects[editingIndex];
+        const prdChanged = existing.sourcePrdUrl && existing.sourcePrdUrl !== project.prd;
+        const testPlanChanged = existing.sourceTestPlanUrl && existing.sourceTestPlanUrl !== project.testPlan;
+        project.needsReview = existing.needsReview || prdChanged || testPlanChanged;
+        projects[editingIndex] = { ...existing, ...project };
+      } else {
+        projects.push(project);
+      }
+
+      clearForm();
+      saveProjects();
+    }
+
+    function clearForm() {
+      editingIndex = null;
+      selectors.name.value = '';
+      selectors.description.value = '';
+      selectors.status.value = 'Discovery';
+      selectors.priority.value = 'Medium';
+      selectors.owner.value = '';
+      selectors.testPlan.value = '';
+      selectors.expo.value = '';
+      selectors.opif.value = '';
+      selectors.prd.value = '';
+      selectors.stackRank.value = '';
+      selectors.nextSteps.value = '';
+      selectors.customerProblem.value = '';
+      selectors.solution.value = '';
+      selectors.hypothesis.value = '';
+      selectors.analytics.value = '';
+      selectors.saveButton.textContent = 'Add / Update project';
+    }
+
+    function handleExport() {
+      const json = JSON.stringify(projects, null, 2);
+      prompt('Copy your project board JSON:', json);
+    }
+
+    function handleImport() {
+      const imported = prompt('Paste project board JSON to import:');
+      if (!imported) return;
+      try {
+        const parsed = JSON.parse(imported);
+        if (!Array.isArray(parsed)) throw new Error('Imported JSON must be an array.');
+        projects = parsed;
+        saveProjects();
+      } catch (error) {
+        alert('Import failed: ' + error.message);
+      }
+    }
+
+    function handleClearStorage() {
+      if (!confirm('Clear all saved projects from browser storage?')) return;
+      projects = [];
+      saveProjects();
+    }
+
+    function handleLoadSample() {
+      if (!confirm('Reset to the sample project? This will overwrite current saved projects.')) return;
+      projects = [sampleProject];
+      saveProjects();
+      clearForm();
+    }
+
+    function createPrintHtml(filteredProjects) {
+      const rows = filteredProjects.map(project => `
+        <section class="print-project">
+          <h3>${escapeHtml(project.name)}</h3>
+          <p><strong>Owner:</strong> ${escapeHtml(project.owner || 'TBD')}</p>
+          <p><strong>Stack rank:</strong> ${project.stackRank != null ? escapeHtml(String(project.stackRank)) : '—'}</p>
+          <p><strong>Status:</strong> ${escapeHtml(project.status)} | <strong>Priority:</strong> ${escapeHtml(project.priority)}</p>
+          <p><strong>Customer problem:</strong> ${escapeHtml(project.customerProblem || 'None')}</p>
+          <p><strong>Solution:</strong> ${escapeHtml(project.solution || 'None')}</p>
+          <p><strong>Hypothesis:</strong> ${escapeHtml(project.hypothesis || 'None')}</p>
+          <p><strong>Analytics dashboards:</strong> ${escapeHtml(project.analytics || 'None')}</p>
+          <p>${escapeHtml(project.description || 'No description provided.')}</p>
+          <p><strong>Test plan:</strong> ${project.testPlan ? `<a href="${escapeHtml(project.testPlan)}">${escapeHtml(project.testPlan)}</a>` : 'None'}</p>
+          <p><strong>Expo:</strong> ${project.expo ? `<a href="${escapeHtml(project.expo)}">${escapeHtml(project.expo)}</a>` : 'None'}</p>
+          <p><strong>OPIF/Jira:</strong> ${project.opif ? `<a href="${escapeHtml(project.opif)}">${escapeHtml(project.opif)}</a>` : 'None'}</p>
+          <p><strong>PRD:</strong> ${project.prd ? `<a href="${escapeHtml(project.prd)}">${escapeHtml(project.prd)}</a>` : 'None'}</p>
+        </section>
+      `).join('');
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Summary</title>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 24px; color: #111827; background: #fff; }
+    h1 { margin-top: 0; }
+    .print-project { border: 1px solid #d1d5db; border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <h1>Project summary</h1>
+  <p>Published summary HTML generated for ${filteredProjects.length} project(s).</p>
+  <p style="color:#374151; margin-top:-6px;">Save this file or publish it to an internal Walmart shared location for broader access.</p>
+  ${rows}
+</body>
+</html>`;
+    }
+
+    function renderAllNextSteps(filteredProjects) {
+      if (filteredProjects.length === 0) {
+        selectors.allNextStepsList.innerHTML = '<p>No projects to show.</p>';
+        return;
+      }
+      selectors.allNextStepsList.innerHTML = filteredProjects.map(({ project }) => `
+        <div style="border:1px solid #e5e7eb; border-radius:16px; padding:16px; background:#f9fafb;">
+          <h3 style="margin:0 0 8px; font-size:16px; color:#111827;">${escapeHtml(project.name)}</h3>
+          <p style="margin:0 0 6px; color:#475569;"><strong>Stack rank:</strong> ${project.stackRank != null ? escapeHtml(String(project.stackRank)) : '—'}</p>
+          <p style="margin:0; color:#374151;"><strong>Next steps:</strong> ${escapeHtml(project.nextSteps || 'No next steps')}</p>
+        </div>
+      `).join('');
+    }
+
+    function openAllNextStepsEditor(filteredProjects) {
+      const content = filteredProjects.map(({ project }) => `# ${project.name}\n${project.nextSteps || 'No next steps.'}`).join('\n\n');
+      selectors.allNextStepsEditor.value = content;
+      selectors.allNextStepsEditor.style.display = 'block';
+      selectors.allNextStepsList.style.display = 'none';
+      selectors.editAllNextStepsButton.style.display = 'none';
+      selectors.saveAllNextStepsButton.style.display = 'inline-flex';
+      selectors.cancelAllNextStepsButton.style.display = 'inline-flex';
+    }
+
+    function closeAllNextStepsEditor() {
+      selectors.allNextStepsEditor.style.display = 'none';
+      selectors.allNextStepsList.style.display = 'grid';
+      selectors.editAllNextStepsButton.style.display = 'inline-flex';
+      selectors.saveAllNextStepsButton.style.display = 'none';
+      selectors.cancelAllNextStepsButton.style.display = 'none';
+    }
+
+    function handleEditAllNextSteps() {
+      const filteredProjects = getFilteredProjects();
+      if (filteredProjects.length === 0) {
+        alert('No projects available to edit.');
+        return;
+      }
+      selectors.allNextStepsPanel.style.display = 'block';
+      openAllNextStepsEditor(filteredProjects);
+      selectors.allNextStepsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function handleSaveAllNextSteps() {
+      const editorText = selectors.allNextStepsEditor.value.trim();
+      const entries = [...editorText.matchAll(/^#\s*(.+?)\n([\s\S]*?)(?=^#\s|\s*$)/gim)].map(match => ({ name: match[1].trim(), nextSteps: match[2].trim() }));
+      if (!entries.length) {
+        alert('Provide next steps text with project headings starting with # Project name.');
+        return;
+      }
+
+      const filteredProjects = getFilteredProjects();
+      entries.forEach(entry => {
+        const projectItem = projects.find(p => p.name === entry.name);
+        if (projectItem) {
+          projectItem.nextSteps = entry.nextSteps;
+        }
+      });
+      saveProjects();
+      renderAllNextSteps(getFilteredProjects());
+      closeAllNextStepsEditor();
+    }
+
+    function handleShowAllNextSteps() {
+      const filteredProjects = getFilteredProjects();
+      closeAllNextStepsEditor();
+      renderAllNextSteps(filteredProjects);
+      selectors.allNextStepsPanel.style.display = 'block';
+      selectors.allNextStepsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function handlePrintSummary() {
+      openSummarySelectionModal();
+    }
+
+    function openSummarySelectionModal() {
+      const filteredProjects = getFilteredProjects();
+      if (filteredProjects.length === 0) {
+        alert('No projects available to create a summary.');
+        return;
+      }
+      selectors.summaryCheckboxes.innerHTML = filteredProjects.map(({ project, index }) => `
+        <label class="summary-checkbox-row">
+          <input type="checkbox" data-index="${index}" checked />
+          <div>
+            <strong>${escapeHtml(project.name)}</strong>
+            <span>${escapeHtml(project.owner || 'No owner')} · ${escapeHtml(project.status)} · ${escapeHtml(project.priority)}</span>
+          </div>
+        </label>
+      `).join('');
+      selectors.summaryModal.style.display = 'flex';
+    }
+
+    function closeSummarySelectionModal() {
+      selectors.summaryModal.style.display = 'none';
+    }
+
+    function handleCreateSummary() {
+      const selectedCheckboxes = Array.from(selectors.summaryCheckboxes.querySelectorAll('input[type="checkbox"]'))
+        .filter(input => input.checked);
+      if (selectedCheckboxes.length === 0) {
+        alert('Select at least one project to generate the summary.');
+        return;
+      }
+      const selectedProjects = selectedCheckboxes
+        .map(input => projects[Number(input.dataset.index)])
+        .filter(Boolean);
+      const html = createPrintHtml(selectedProjects);
+      const newWindow = window.open('', '_blank');
+      if (!newWindow) {
+        alert('Unable to open the summary in a new tab. Please allow pop-ups.');
+        return;
+      }
+      newWindow.document.write(html);
+      newWindow.document.close();
+      newWindow.focus();
+      downloadSummaryHtml(html);
+      closeSummarySelectionModal();
+    }
+
+    function downloadSummaryHtml(content) {
+      const blob = new Blob([content], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'project-summary.html';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    selectors.saveButton.addEventListener('click', handleSaveProject);
+    selectors.showNextStepsButton.addEventListener('click', handleShowAllNextSteps);
+    selectors.editAllNextStepsButton.addEventListener('click', handleEditAllNextSteps);
+    selectors.saveAllNextStepsButton.addEventListener('click', handleSaveAllNextSteps);
+    selectors.cancelAllNextStepsButton.addEventListener('click', closeAllNextStepsEditor);
+    selectors.printButton.addEventListener('click', handlePrintSummary);
+    selectors.summarySelectAll.addEventListener('click', (event) => {
+      event.preventDefault();
+      selectors.summaryCheckboxes.querySelectorAll('input[type="checkbox"]').forEach(input => input.checked = true);
+    });
+    selectors.summaryCancel.addEventListener('click', (event) => {
+      event.preventDefault();
+      closeSummarySelectionModal();
+    });
+    selectors.summaryCreate.addEventListener('click', (event) => {
+      event.preventDefault();
+      handleCreateSummary();
+    });
+    selectors.searchInput.addEventListener('input', renderProjects);
+    selectors.filterStatus.addEventListener('change', renderProjects);
+    selectors.filterPriority.addEventListener('change', renderProjects);
+    selectors.clearButton.addEventListener('click', (event) => {
+      event.preventDefault();
+      clearForm();
+    });
+    selectors.exportButton.addEventListener('click', handleExport);
+    selectors.importButton.addEventListener('click', handleImport);
+    selectors.clearStorage.addEventListener('click', handleClearStorage);
+    selectors.loadSample.addEventListener('click', handleLoadSample);
+
+    loadProjects();
+  </script>
+</body>
+</html>

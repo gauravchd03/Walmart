@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRD: Multi-Source Item Injection &amp; Configurable Boost — Q2 FY27</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1f2328;
+    --muted: #57606a;
+    --accent: #0969da;
+    --border: #d0d7de;
+    --code-bg: #f6f8fa;
+    --table-zebra: #f6f8fa;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+    max-width: 980px;
+    margin: 40px auto;
+    padding: 0 24px 60px;
+    line-height: 1.6;
+  }
+  h1 { font-size: 2em; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+  h2 { font-size: 1.5em; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 36px; }
+  h3 { font-size: 1.2em; margin-top: 24px; }
+  h4 { font-size: 1.05em; }
+  p { margin: 10px 0; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+  ul, ol { padding-left: 24px; }
+  li { margin: 4px 0; }
+  code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92em;
+  }
+  pre {
+    background: var(--code-bg);
+    padding: 16px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82em;
+    line-height: 1.45;
+    border: 1px solid var(--border);
+  }
+  pre code { background: none; padding: 0; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 16px 0;
+    font-size: 0.95em;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--code-bg); font-weight: 600; }
+  tr:nth-child(even) td { background: var(--table-zebra); }
+  .meta { color: var(--muted); font-size: 0.95em; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<h1>PRD: Multi-Source Item Injection &amp; Configurable Boost Across P13N Surfaces — Q2 FY27</h1>
+
+<p class="meta">
+  <strong>Status:</strong> Draft<br>
+  <strong>Author:</strong> g0c07tk<br>
+  <strong>Last updated:</strong> 2026-04-29<br>
+  <strong>Related Jira:</strong> OPIF-350498 (Multi-model V2)<br>
+  <strong>Related tickets:</strong> [‘059], [‘370], [‘679]
+</p>
+
+<hr>
+
+<h2>1. Summary</h2>
+<p>In Q2 we will deliver a single capability to <strong>inject discoverability items from multiple sources</strong> (tables, Excel lists, merchandiser-curated shelves) and <strong>boost their exploration</strong> across P13N activation surfaces (PAC page, cart page, item page, etc.). Each list will carry a <strong>source/purpose tag</strong> that maps to an explore/exploit (E/E) profile so we can be aggressive on hot launches and conservative on long-tail discoverability lists. Boost intensity and the minimum-impressions floor will be configurable per-surface and globally. Non-performing items will be auto-decommissioned. DART will drive selected-item exploration. We will also wire <strong>good-item promotion</strong> and <strong>bad-item feedback</strong> loops back to upstream teams.</p>
+
+<h2>2. Problem Statement</h2>
+<ul>
+  <li>Curated content lives in tables, spreadsheets, and shelves with no shared ingestion path.</li>
+  <li>All curated items are treated identically — a Nintendo launch and a 3M discoverability list use the same boost.</li>
+  <li>Boost intensity is implicit and surface-specific; product cannot tune it without code changes.</li>
+  <li>There is no exploration floor — new items can be starved of impressions and never get a fair signal.</li>
+  <li>Non-performing items linger and dilute the slate.</li>
+  <li>There is no closed loop back to upstream lists when items perform exceptionally well or poorly.</li>
+  <li>DART has no clean hook to boost exploration of selected items.</li>
+</ul>
+
+<h2>3. Goals</h2>
+<table>
+  <thead><tr><th>#</th><th>Goal</th><th>Success Metric</th></tr></thead>
+  <tbody>
+    <tr><td>G1</td><td>Unified ingestion from tables, Excel, merchandiser-curated shelves [‘059]</td><td>All three source types live behind one pipeline</td></tr>
+    <tr><td>G2</td><td>Each list carries a <code>source</code> and <code>purpose</code> tag mapped to an E/E profile</td><td>Every ingested list has a profile applied at scoring time</td></tr>
+    <tr><td>G3</td><td>Boost intensity configurable per-surface, per-list-purpose, and globally</td><td>Config change live in &lt;5 min, no deploy</td></tr>
+    <tr><td>G4</td><td>Min-impressions exploration floor configurable per-surface and per-purpose</td><td>Floor enforced before decommission eligibility</td></tr>
+    <tr><td>G5</td><td>Auto-decommission of non-performing items [‘370]</td><td>Items below threshold removed within 24h of evaluation</td></tr>
+    <tr><td>G6</td><td>DART-driven boost of selected items [‘679]</td><td>DART path live on ≥1 P13N surface</td></tr>
+    <tr><td>G7</td><td>Good-item promotion + bad-item feedback report to upstream</td><td>Weekly feedback artifact emitted to list owners</td></tr>
+    <tr><td>G8</td><td>Documented surface + model expansion plan for E/E</td><td>Surface and model matrix signed off</td></tr>
+  </tbody>
+</table>
+
+<h2>4. Non-Goals</h2>
+<ul>
+  <li>Brand-new P13N surfaces beyond the documented expansion list (Section 7.7).</li>
+  <li>Replacing the underlying ranking model — boost is <strong>additive</strong>.</li>
+  <li>Merchandiser self-serve UI (CRUD continues via existing tooling).</li>
+  <li>Semantic-token recall production rollout and price-affinity work (tracked separately).</li>
+</ul>
+
+<h2>5. Scope</h2>
+<h3>In-scope</h3>
+<ul>
+  <li>Multi-source ingestion adapter with <strong>list-level metadata</strong>: <code>source</code>, <code>purpose</code>, <code>aggressiveness_profile</code> [‘059].</li>
+  <li>Boost engine that applies a configurable multiplier driven by the list profile.</li>
+  <li>Per-surface, per-purpose, and global configuration for <strong>boost intensity</strong> and <strong>min impressions</strong>.</li>
+  <li>Decommissioning job for non-performing items [‘370].</li>
+  <li>DART integration as a boost driver for selected items [‘679].</li>
+  <li>Telemetry feeding the decommission loop and the upstream feedback report.</li>
+  <li>Explicit <strong>good-item detection</strong> (promotion candidates) and <strong>bad-item report</strong> to upstream teams.</li>
+  <li>Documented surface and model expansion plan for E/E (Section 7.7).</li>
+</ul>
+<h3>Out-of-scope</h3>
+<ul>
+  <li>Cold-start semantic recall production rollout.</li>
+  <li>Price affinity.</li>
+  <li>Merchandiser-facing UI.</li>
+</ul>
+
+<h2>6. High-Level Architecture</h2>
+
+<pre><code>+---------------------------------------------------------------------------+
+|                          INGESTION SOURCES                                |
+|                                                                           |
+|  [ Tables ]        [ Excel Lists ]        [ Merch-Curated Shelves ]       |
+|       \                  |                         /                      |
+|        \                 |                        /                       |
+|         v                v                       v                        |
+|       +----------------------------------------------+                    |
+|       |   Item Injection Service [‘059]              |                    |
+|       |   normalize -&gt; validate -&gt; tag -&gt; publish    |                    |
+|       |                                              |                    |
+|       |   Each list carries:                         |                    |
+|       |     - source (3M, Merch-Hot, DART, ...)      |                    |
+|       |     - purpose (NPI, Discoverability, ...)    |                    |
+|       |     - aggressiveness_profile (Aggressive /   |                    |
+|       |       Standard / Conservative)               |                    |
+|       +-------------------+--------------------------+                    |
+|                           |                                               |
+|                           v                                               |
+|       +----------------------------------------------+                    |
+|       |   Discoverability Item Store                 |                    |
+|       |   (item_id, source, purpose, profile, TTL,   |                    |
+|       |    impressions, CTR, conv, status)           |                    |
+|       +-------------------+--------------------------+                    |
++---------------------------|-----------------------------------------------+
+                            |
++---------------------------|-----------------------------------------------+
+|                       CONTROL LAYER                                       |
+|                            |                                              |
+|   +-----------------+   +--v---------------+   +-------------------+      |
+|   |  Boost Config   |   |  Decommission    |   |  DART Boost       |      |
+|   |  global +       |   |  Job [‘370]      |   |  Driver [‘679]    |      |
+|   |  per-surface +  |   |  CTR/conv        |   |  selects items;   |      |
+|   |  per-purpose    |   |  thresholds per  |   |  writes via Boost |      |
+|   |  (intensity,    |   |  profile + min   |   |  Config           |      |
+|   |   min_impr)     |   |  impressions     |   +---------+---------+      |
+|   +--------+--------+   +---------+--------+             |                |
+|            |                      |                      |                |
+|            |   +------------------v------------------+   |                |
+|            |   |   E/E Engine (Recall Blend +        |   |                |
+|            |   |   Real-time Recall + Bandit Ctrls)  |   |                |
+|            |   |   - blends curated, behavioral,     |   |                |
+|            |   |     embedding, real-time recalls    |   |                |
+|            |   |   - applies profile-aware Thompson  |   |                |
+|            |   |     / epsilon-greedy controls       |   |                |
+|            |   +------------------+------------------+   |                |
+|            |                      |                      |                |
++------------|----------------------|----------------------|----------------+
+             |                      |                      |
+             v                      v                      v
++--------------------------------------------------------------------------+
+|                    P13N ACTIVATION SURFACES                              |
+|                                                                          |
+|  [ PAC Page ]   [ Cart Page ]   [ Item Page ]   [ Homepage Modules ]     |
+|  [ PDP carousels ]   [ Search ranker hooks ]   ...                       |
+|                                                                          |
+|  Per request:                                                            |
+|    1. fetch injected items + profile from Item Store                     |
+|    2. resolve intensity &amp; min_impr (surface &gt; purpose &gt; global)          |
+|    3. E/E engine blends recalls and applies profile-aware exploration    |
+|    4. Boost multiplier applied to ranking score                          |
+|    5. Floor enforced before decommission                                 |
++--------------------------------------------------------------------------+
+                             |
+                             v
+                   +---------------------+
+                   |  Telemetry / KPI    |
+                   |  impressions, CTR,  |
+                   |  conv, GMV, lift    |
+                   +----+-----------+----+
+                        |           |
+                        v           v
+        +---------------------+   +----------------------------+
+        | Decommission Loop   |   | Upstream Feedback Service  |
+        | (deactivates bad    |   | - Good-item promotions     |
+        | items) [‘370]       |   | - Bad-item reports per     |
+        +---------------------+   |   list/source/purpose      |
+                                  +----------------------------+
+</code></pre>
+
+<h3>One-line data flow</h3>
+<p><strong>Source → Item Injection (with purpose+profile) → Item Store → (E/E Engine + Boost Config + DART) → P13N Surfaces → Telemetry → (Decommission + Upstream Feedback).</strong></p>
+
+<h2>7. Detailed Capabilities</h2>
+
+<h3>7.1 Multi-source Item Injection with List Metadata [‘059]</h3>
+<ul>
+  <li>Pluggable adapters for: relational tables, Excel uploads, merchandiser-curated shelves.</li>
+  <li><strong>Each list captures <code>source</code> and <code>purpose</code></strong> at ingestion time:
+    <ul>
+      <li><code>source</code> = origin system (e.g., <code>3M-DiscoverabilityList</code>, <code>Merch-HotItems</code>, <code>DART-Selection</code>, <code>NPI-Launch</code>).</li>
+      <li><code>purpose</code> = intent (e.g., <code>NewProductIntroduction</code>, <code>LaunchHype</code>, <code>LongTailDiscoverability</code>, <code>SeasonalPush</code>).</li>
+    </ul>
+  </li>
+  <li><code>purpose</code> maps to a default <strong>aggressiveness_profile</strong> which the merchandiser can override:
+    <ul>
+      <li><code>Aggressive</code> — fast/aggressive E/E (e.g., Nintendo NPI, Labubu drops).</li>
+      <li><code>Standard</code> — default E/E.</li>
+      <li><code>Conservative</code> — slow/careful E/E (e.g., 3M Discoverability list).</li>
+    </ul>
+  </li>
+  <li>Schema validation, dedupe across sources, TTL.</li>
+</ul>
+
+<h3>7.2 Boost Engine</h3>
+<ul>
+  <li>Applies a multiplier (<code>boost_intensity</code>) to the base ranking score of an injected item.</li>
+  <li>Multiplier resolved by: <strong>surface override → list purpose → global default</strong>.</li>
+  <li>Stateless at request time; config hot-reloaded.</li>
+  <li>Boost is additive to existing rankers — does not replace them.</li>
+</ul>
+
+<h3>7.3 Configuration Model — Per-Surface + Per-Purpose + Global</h3>
+<ul>
+  <li><code>boost_intensity</code> and <code>min_impressions</code> configurable globally, per-surface, and per-purpose.</li>
+  <li>Resolution precedence: <strong>surface &gt; purpose &gt; global</strong>.</li>
+  <li>Per-purpose presets ship for <code>Aggressive</code>, <code>Standard</code>, <code>Conservative</code> profiles.</li>
+  <li>Hot-reload via config service; no service deploy required.</li>
+</ul>
+
+<h3>7.4 Min-Impressions Exploration Floor</h3>
+<ul>
+  <li>Each item must accrue at least <code>min_impressions</code> on a surface before performance is judged.</li>
+  <li>Floor scales with profile: <code>Aggressive</code> lower (faster verdict), <code>Conservative</code> higher (slower verdict).</li>
+  <li>Decommission job will not act until the floor is met.</li>
+</ul>
+
+<h3>7.5 Decommissioning of Non-Performing Items [‘370]</h3>
+<ul>
+  <li>Daily evaluation job reads telemetry from the Item Store.</li>
+  <li>Threshold and evaluation window are <strong>profile-aware</strong> (Aggressive items are judged faster).</li>
+  <li>Items below the threshold (and past the floor) are flagged inactive — kept for audit, not deleted.</li>
+</ul>
+
+<h3>7.6 DART-Driven Boost [‘679]</h3>
+<ul>
+  <li>DART marks a subset of items for boosted exploration.</li>
+  <li>DART writes its selection through the Boost Config path so the same per-surface, per-purpose, and global rules apply.</li>
+  <li>Enables A/B testing of DART-curated exploration vs. baseline.</li>
+</ul>
+
+<h3>7.7 Surfaces &amp; Models — Q2 Expansion</h3>
+<table>
+  <thead><tr><th>Layer</th><th>Today</th><th>Q2 Expansion</th></tr></thead>
+  <tbody>
+    <tr><td>Surfaces</td><td>PAC page (primary)</td><td>+ Cart page, Item page (PDP), Homepage modules, PDP carousels, Search ranker hooks</td></tr>
+    <tr><td>Recall models</td><td>Behavioral (co-view / co-purchase), Curated injection</td><td>+ Real-time recall (session-aware), Embedding-based recall (existing models, now blended), Curated/DART injection treated as a first-class recall stream</td></tr>
+    <tr><td>Ranking</td><td>Existing P13N ranker</td><td>Unchanged (boost is additive); ranker consumes <code>boost_intensity</code>, <code>purpose</code>, <code>recall_source</code> as features</td></tr>
+    <tr><td>E/E controls</td><td>Static boost on curated items</td><td>+ Profile-aware bandit controls (Thompson sampling / epsilon-greedy), per-purpose floors, recall-blend weights</td></tr>
+  </tbody>
+</table>
+
+<h3>7.8 Core Explore/Exploit Methodology</h3>
+<p><strong>Today (baseline):</strong></p>
+<ul>
+  <li>Curated items are statically boosted; behavioral recalls dominate.</li>
+  <li>No central blend across recall sources.</li>
+  <li>Decisions are batch-evaluated, not session-aware.</li>
+</ul>
+<p><strong>Q2 improvements:</strong></p>
+<ul>
+  <li><strong>Recall blending</strong> — curated injection, behavioral, embedding, and real-time recalls flow into one blender with <strong>per-surface weights</strong>. List <code>purpose</code> modulates the curated stream's weight.</li>
+  <li><strong>Real-time recall</strong> — short-window session signals feed an online recall stream so freshly-engaged items can re-enter exploration immediately.</li>
+  <li><strong>E/E controls</strong> — bandit-style controls (Thompson sampling for high-traffic surfaces, epsilon-greedy fallback) with profile-aware exploration rates:
+    <ul>
+      <li><code>Aggressive</code> → higher epsilon, looser priors, lower min-impressions floor.</li>
+      <li><code>Conservative</code> → lower epsilon, tighter priors, higher min-impressions floor.</li>
+    </ul>
+  </li>
+  <li><strong>Cold-start handling</strong> — items with no signal inherit purpose-level priors from their list profile.</li>
+</ul>
+
+<h3>7.9 Good-Item Detection &amp; Upstream Feedback</h3>
+<p><strong>Good-item detection (promotion candidates):</strong></p>
+<ul>
+  <li>Decommission job's positive twin: items significantly outperforming the surface baseline (CTR + conversion + revenue) are flagged as <code>promotion_candidate</code>.</li>
+  <li>Recommended for inclusion in baseline recalls so they continue surfacing after the curated list expires.</li>
+  <li>Surfaced as a daily promotion list to the ranking team.</li>
+</ul>
+<p><strong>Bad-item reports back to upstream:</strong></p>
+<ul>
+  <li>Per list <code>source</code> and <code>purpose</code>, a weekly report is emitted with:
+    <ul>
+      <li>Items decommissioned and why (low CTR / low conv / no impressions).</li>
+      <li>Items never reached the impressions floor (data-quality flag).</li>
+      <li>Top performers from the list.</li>
+    </ul>
+  </li>
+  <li>Delivered to upstream list owners (Merchandising, 3M list owners, NPI teams, DART team) as a generated artifact (CSV + Slack/email summary).</li>
+  <li>Closes the loop so curators can prune their lists and source teams can correct upstream metadata issues.</li>
+</ul>
+
+<h2>8. Configuration Reference</h2>
+<table>
+  <thead><tr><th>Lever</th><th>Scope</th><th>Default</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>boost_intensity</code></td><td>global, per-surface, per-purpose</td><td>1.0</td><td>Surface &gt; purpose &gt; global.</td></tr>
+    <tr><td><code>min_impressions</code></td><td>global, per-surface, per-purpose</td><td>100</td><td>Surface &gt; purpose &gt; global.</td></tr>
+    <tr><td><code>aggressiveness_profile</code></td><td>per-list (default from purpose)</td><td><code>Standard</code></td><td><code>Aggressive</code> / <code>Standard</code> / <code>Conservative</code>.</td></tr>
+    <tr><td><code>decommission_ctr_threshold</code></td><td>per-purpose, global</td><td>TBD</td><td>Profile-aware.</td></tr>
+    <tr><td><code>decommission_eval_window</code></td><td>per-purpose</td><td>24h–14d</td><td>Aggressive: short. Conservative: long.</td></tr>
+    <tr><td><code>bandit_epsilon</code></td><td>per-surface, per-purpose</td><td>0.05</td><td>Higher for Aggressive.</td></tr>
+    <tr><td><code>recall_blend_weights</code></td><td>per-surface</td><td>TBD</td><td>Weights across curated / behavioral / embedding / real-time.</td></tr>
+    <tr><td><code>dart_boost_enabled</code></td><td>per-surface</td><td>false</td><td>Toggle DART driver per surface.</td></tr>
+    <tr><td><code>promotion_candidate_threshold</code></td><td>global</td><td>TBD</td><td>Triggers good-item promotion list.</td></tr>
+  </tbody>
+</table>
+
+<h2>9. Rollout Plan</h2>
+<table>
+  <thead><tr><th>Phase</th><th>Timing</th><th>Scope</th></tr></thead>
+  <tbody>
+    <tr><td>P0 — Foundations</td><td>Apr–May</td><td>Item Injection Service with list metadata, Item Store, Boost Config service</td></tr>
+    <tr><td>P1 — Surface Integration</td><td>May</td><td>PAC, cart, item page wired to Boost Engine; recall blender online</td></tr>
+    <tr><td>P2 — E/E Controls + Decommission</td><td>May–Jun</td><td>Bandit controls per profile; decommission job [‘370]</td></tr>
+    <tr><td>P3 — DART Boost</td><td>Jun</td><td>DART driver live, A/B [‘679]</td></tr>
+    <tr><td>P4 — Feedback Loop</td><td>Jun–Jul</td><td>Good-item promotion list + bad-item report to upstream</td></tr>
+    <tr><td>P5 — Surface/Model Expansion</td><td>Jul</td><td>Homepage modules, PDP carousels, Search ranker hooks</td></tr>
+  </tbody>
+</table>
+
+<h2>10. Risks &amp; Mitigations</h2>
+<table>
+  <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+  <tbody>
+    <tr><td>Aggressive profile over-exploits a flop</td><td>Profile-aware floor + faster decommission window</td></tr>
+    <tr><td>Conservative profile starves long-tail</td><td>Min-impressions floor + recall-blend weight on curated stream</td></tr>
+    <tr><td>Recall blend regresses baseline</td><td>Shadow scoring + A/B before traffic shift</td></tr>
+    <tr><td>Real-time recall adds latency</td><td>Pre-computed session features; fall back to batch recall on timeout</td></tr>
+    <tr><td>Bad-item report becomes noisy</td><td>Aggregate weekly + threshold-based; only material findings</td></tr>
+    <tr><td>DART selections conflict with global rules</td><td>DART writes via Boost Config; no separate code path</td></tr>
+  </tbody>
+</table>
+
+<h2>11. Open Questions</h2>
+<ul>
+  <li>Final taxonomy for <code>purpose</code> — what is the shipped enum on day one?</li>
+  <li>Default profile presets — agreed values for intensity / floor / epsilon per profile?</li>
+  <li>Owner of the upstream feedback artifact — Merchandising Ops or P13N team?</li>
+  <li>Real-time recall latency budget?</li>
+  <li>DART boost cap — bounded above the global ceiling?</li>
+</ul>
+
+<h2>12. References</h2>
+<ul>
+  <li>OPIF-350498 — Multi-model V2 (parent epic)</li>
+  <li>[‘059] — Multi-source item injection</li>
+  <li>[‘370] — Decommissioning of non-performing items</li>
+  <li>[‘679] — DART-driven boost</li>
+</ul>
+
+</body>
+</html>

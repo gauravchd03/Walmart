@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRD: Discoverability & Exploration Across P13N Surfaces — Q2 FY27</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1f2328;
+    --muted: #57606a;
+    --accent: #0969da;
+    --border: #d0d7de;
+    --code-bg: #f6f8fa;
+    --table-zebra: #f6f8fa;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+    max-width: 960px;
+    margin: 40px auto;
+    padding: 0 24px 60px;
+    line-height: 1.6;
+  }
+  h1 { font-size: 2em; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+  h2 { font-size: 1.5em; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 36px; }
+  h3 { font-size: 1.2em; margin-top: 24px; }
+  h4 { font-size: 1.05em; }
+  p { margin: 10px 0; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+  ul, ol { padding-left: 24px; }
+  li { margin: 4px 0; }
+  code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92em;
+  }
+  pre {
+    background: var(--code-bg);
+    padding: 16px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85em;
+    line-height: 1.45;
+    border: 1px solid var(--border);
+  }
+  pre code { background: none; padding: 0; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 16px 0;
+    font-size: 0.95em;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--code-bg); font-weight: 600; }
+  tr:nth-child(even) td { background: var(--table-zebra); }
+  strong { color: var(--fg); }
+  .meta { color: var(--muted); font-size: 0.95em; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote {
+    border-left: 4px solid var(--border);
+    margin: 12px 0;
+    padding: 4px 16px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<h1>PRD: Discoverability &amp; Exploration Across P13N Surfaces — Q2 FY27</h1>
+
+<p class="meta">
+  <strong>Status:</strong> Draft<br>
+  <strong>Author:</strong> g0c07tk<br>
+  <strong>Last updated:</strong> 2026-04-29<br>
+  <strong>Related Jira:</strong> OPIF-350498 (Multi-model V2)<br>
+  <strong>Related tickets:</strong> [‘059], [‘370], [‘679]
+</p>
+
+<hr>
+
+<h2>1. Summary</h2>
+<p>In Q2 we will build a configurable item-injection and exploration-boosting capability across all major P13N (personalization) surfaces — PAC page, cart, item page, thank-you page, and Search. The capability ingests discoverability items from multiple sources (tables, Excel lists, merchandiser-curated shelves), boosts their exposure with configurable intensity, decommissions non-performing items, and adds a price-affinity signal as a new ranking input.</p>
+
+<h2>2. Problem Statement</h2>
+<p>Today, surfacing new, premium, or strategically important items across P13N surfaces is fragmented:</p>
+<ul>
+  <li>No single ingestion path for merchandiser-curated content.</li>
+  <li>Boost intensity is hard-coded per surface; no global lever.</li>
+  <li>Cold-start items have no recall path — semantically similar items can't be retrieved.</li>
+  <li>No automated decommissioning of underperforming items.</li>
+  <li>Price affinity is not a first-class signal in Search or P13N.</li>
+</ul>
+
+<h2>3. Goals</h2>
+<table>
+  <thead><tr><th>#</th><th>Goal</th><th>Success Metric</th></tr></thead>
+  <tbody>
+    <tr><td>G1</td><td>Unified item-injection from tables, Excel, merchandiser shelves</td><td>100% of approved sources ingestible via one pipeline</td></tr>
+    <tr><td>G2</td><td>Configurable boost intensity &amp; min-impression floor (per-surface + global)</td><td>Config change live in &lt;5 min, no deploy</td></tr>
+    <tr><td>G3</td><td>Auto-decommission non-performing items</td><td>Items with CTR below threshold removed within 24h</td></tr>
+    <tr><td>G4</td><td>Cold-start recall via semantic token representations</td><td>Tech discovery complete; design doc signed off</td></tr>
+    <tr><td>G5</td><td>DART-driven boosted exploration</td><td>A/B test live on ≥1 surface</td></tr>
+    <tr><td>G6</td><td>Price-affinity signal validated on Search + P13N</td><td>A/B test live; lift measured</td></tr>
+    <tr><td>G7</td><td>Expose premium items on cart + thank-you pages</td><td>Surfaces shipped to prod</td></tr>
+  </tbody>
+</table>
+
+<h2>4. Non-Goals</h2>
+<ul>
+  <li>Net-new surfaces beyond cart/thank-you in Q2.</li>
+  <li>Replacing existing ranking models (boost is additive).</li>
+  <li>Merchandiser-facing UI (CRUD via existing tooling).</li>
+</ul>
+
+<h2>5. Scope</h2>
+<h3>In-scope (Q2)</h3>
+<ul>
+  <li>Multi-source ingestion adapter (table / Excel / curated shelf).</li>
+  <li>Boost engine with per-surface + global config.</li>
+  <li>Decommissioning job [‘370].</li>
+  <li>DART boost integration [‘679].</li>
+  <li>Semantic-token recall — <strong>technical discovery only</strong> [‘059].</li>
+  <li>Price-affinity signal rollout to Search + existing P13N touchpoints.</li>
+  <li>Cart-page and thank-you-page surface integration (exploration phase).</li>
+</ul>
+
+<h3>Out-of-scope</h3>
+<ul>
+  <li>Production rollout of semantic-token recall (deferred to Q3).</li>
+  <li>Merchandiser self-serve UI.</li>
+</ul>
+
+<h2>6. High-Level Architecture</h2>
+
+<pre><code>+-----------------------------------------------------------------------+
+|                          INGESTION SOURCES                            |
+|                                                                       |
+|   [ Tables ]      [ Excel Lists ]      [ Merch-Curated Shelves ]      |
+|        \                |                       /                     |
+|         \               |                      /                      |
+|          v              v                     v                       |
+|        +------------------------------------------+                   |
+|        |        Item Injection Service [‘059]     |                   |
+|        |   (normalize -&gt; validate -&gt; publish)     |                   |
+|        +-------------------+----------------------+                   |
+|                            |                                          |
+|                            v                                          |
+|        +------------------------------------------+                   |
+|        |     Discoverability Item Store           |                   |
+|        |     (boost flag, source, TTL, metrics)   |                   |
+|        +-------------------+----------------------+                   |
+|                            |                                          |
++----------------------------|------------------------------------------+
+                             |
++----------------------------|------------------------------------------+
+|                  CONTROL &amp; SIGNAL LAYER                               |
+|                            |                                          |
+|   +----------------+  +----v-----------+  +----------------------+    |
+|   | Boost Config   |  | Decommission   |  |  Price-Affinity       |   |
+|   | (per-surface + |  | Job [‘370]     |  |  Signal               |   |
+|   |  global)       |  | (CTR/impr      |  |  (Search + P13N)      |   |
+|   +-------+--------+  |  threshold)    |  +----------+------------+   |
+|           |           +-------+--------+             |                |
+|           |                   |                      |                |
+|           |       +-----------v------+               |                |
+|           |       | DART Boost [‘679]|               |                |
+|           |       +-----------+------+               |                |
+|           |                   |                      |                |
+|           |   +---------------v-----+                |                |
+|           |   | Semantic-Token      |                |                |
+|           |   | Recall (discovery)  |                |                |
+|           |   | [‘059]              |                |                |
+|           |   +---------------------+                |                |
+|           |                                          |                |
++-----------|------------------------------------------|----------------+
+            |                                          |
+            v                                          v
++----------------------------------------------------------------------+
+|                        P13N ACTIVATION SURFACES                      |
+|                                                                      |
+|   [ PAC Page ]   [ Cart Page ]   [ Item Page ]                       |
+|   [ Thank-You ]  [ Search ]                                          |
+|                                                                      |
+|   Each surface reads:                                                |
+|     - injected items                                                 |
+|     - boost intensity (surface-level OR global override)             |
+|     - min impressions floor                                          |
+|     - price-affinity score                                           |
++----------------------------------------------------------------------+
+                             |
+                             v
+                   +-------------------+
+                   |  Telemetry / KPI  |
+                   |   (CTR, impr,     |
+                   |    GMV, lift)     |
+                   +---------+---------+
+                             |
+                             v
+                  feeds back into Decommission Job
+</code></pre>
+
+<h3>Data flow (one-line summary)</h3>
+<p><strong>Source → Item Injection Service → Item Store → (Boost Config + DART + Price Affinity) → P13N Surfaces → Telemetry → Decommissioning loop.</strong></p>
+
+<h2>7. Detailed Capabilities</h2>
+
+<h3>7.1 Item Injection [‘059]</h3>
+<ul>
+  <li>Adapters for table, Excel, merchandiser shelf.</li>
+  <li>Schema validation, dedupe, TTL.</li>
+  <li>Publishes to a single <strong>Discoverability Item Store</strong>.</li>
+</ul>
+
+<h3>7.2 Configurable Boost</h3>
+<ul>
+  <li>Two levers: <strong>boost intensity</strong> (multiplier on ranking score), <strong>min impressions</strong> (exploration floor).</li>
+  <li>Configurable per-surface AND globally; surface-level overrides global.</li>
+  <li>Hot-reload via config service (no deploy).</li>
+</ul>
+
+<h3>7.3 Decommissioning [‘370]</h3>
+<ul>
+  <li>Daily job evaluates CTR / impression performance.</li>
+  <li>Items below threshold are flagged inactive in the Item Store.</li>
+  <li>Operates safely after the min-impressions floor is satisfied (no premature kills).</li>
+</ul>
+
+<h3>7.4 DART-driven Boost [‘679]</h3>
+<ul>
+  <li>DART selects target items; boost engine applies surface-level intensity.</li>
+  <li>Enables A/B testing of exploration strategies.</li>
+</ul>
+
+<h3>7.5 Semantic-Token Recall (Discovery only) [‘059]</h3>
+<ul>
+  <li>Q2: technical discovery — design doc, feasibility, latency budget.</li>
+  <li>Goal: cold-start items recoverable via semantic similarity, not just collaborative filtering.</li>
+  <li>Production rollout deferred.</li>
+</ul>
+
+<h3>7.6 Price-Affinity Signal</h3>
+<ul>
+  <li>New signal joining ranking inputs.</li>
+  <li>Test on Search and existing P13N touchpoints.</li>
+  <li>Measured against existing baselines via A/B.</li>
+</ul>
+
+<h3>7.7 New Surfaces</h3>
+<ul>
+  <li>Cart page and thank-you page integration for premium-item exposure.</li>
+</ul>
+
+<h2>8. Configuration Model</h2>
+<table>
+  <thead><tr><th>Lever</th><th>Scope</th><th>Default</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>boost_intensity</code></td><td>global, per-surface</td><td>1.0</td><td>Multiplier; surface &gt; global</td></tr>
+    <tr><td><code>min_impressions</code></td><td>global, per-surface</td><td>100</td><td>Floor before decommission eligible</td></tr>
+    <tr><td><code>decommission_ctr_threshold</code></td><td>global</td><td>TBD</td><td>Below = remove</td></tr>
+    <tr><td><code>dart_boost_enabled</code></td><td>per-surface</td><td>false</td><td>Toggles DART path</td></tr>
+    <tr><td><code>price_affinity_weight</code></td><td>per-surface</td><td>0.0</td><td>0.0 disables signal</td></tr>
+  </tbody>
+</table>
+
+<h2>9. Rollout Plan</h2>
+<table>
+  <thead><tr><th>Phase</th><th>Timing</th><th>Scope</th></tr></thead>
+  <tbody>
+    <tr><td>P0 — Foundations</td><td>Apr–May</td><td>Item Injection Service, Item Store, Boost Config</td></tr>
+    <tr><td>P1 — Decommission + DART</td><td>May–Jun</td><td>Decom job, DART boost, telemetry</td></tr>
+    <tr><td>P2 — Price Affinity</td><td>Jun</td><td>A/B on Search + P13N</td></tr>
+    <tr><td>P3 — New Surfaces</td><td>Jun–Jul</td><td>Cart, thank-you-page integration</td></tr>
+    <tr><td>P4 — Semantic Discovery</td><td>Jul</td><td>Tech discovery doc, design sign-off</td></tr>
+  </tbody>
+</table>
+
+<h2>10. Risks &amp; Mitigations</h2>
+<table>
+  <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+  <tbody>
+    <tr><td>Boost over-exposure tanks GMV</td><td>Min-impression floor + per-surface caps + auto-decommission</td></tr>
+    <tr><td>Config drift between surfaces</td><td>Single config service, audited</td></tr>
+    <tr><td>Semantic-token recall slips Q2</td><td>Scoped to discovery-only; rollout in Q3</td></tr>
+    <tr><td>Price-affinity adds latency</td><td>Pre-computed signal; cache at scoring layer</td></tr>
+  </tbody>
+</table>
+
+<h2>11. Open Questions</h2>
+<ul>
+  <li>Final CTR / impression thresholds for decommissioning?</li>
+  <li>Owner for merchandiser shelf adapter?</li>
+  <li>Latency budget for semantic recall path?</li>
+</ul>
+
+<h2>12. References</h2>
+<ul>
+  <li>OPIF-350498 — Multi-model V2 (parent epic)</li>
+  <li>[‘059] — Multi-source injection + semantic recall discovery</li>
+  <li>[‘370] — Decommissioning of non-performing items</li>
+  <li>[‘679] — DART-driven boost</li>
+  <li>PRD source: Multi-model SIG V-2 (Confluence)</li>
+</ul>
+
+</body>
+</html>
